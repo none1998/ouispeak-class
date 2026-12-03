@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OuiSpeak - Mon journal</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="css/scores.css">
+    <link rel="stylesheet" href="css/diary.css">
+</head>
+<body>
+
+    <div class="premium-container-box">
+        <header>
+            <div class="header-container">
+                <a href="index.html" class="brand-wrapper">
+                    <img src="images/logo.png" alt="Lingono Logo" class="brand-logo">
+                </a>
+                <nav>
+                    <ul class="nav-links">
+                        <li><a href="index.html">კურსები</a></li>
+                        <li><a href="exercice.html">სავარჯიშოები</a></li>
+                        <li><a href="vocab.html">ლექსიკა</a></li>
+                        <li><a href="recordings.html">ჩანაწერები</a></li>
+                        <li><a href="scores.html" id="scoresNavLink"><span id="headerStudentName">შეფასებები</span><span class="header-student-score" id="headerStudentScoreBox"><span id="headerStudentScore">0</span>/100</span></a></li>
+                    </ul>
+                    <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">გამოსვლა</button>
+                </nav>
+            </div>
+        </header>
+
+        <section id="authRequiredMessage">
+            <i class="fas fa-lock" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1.5rem;"></i>
+            <h2>ავტორიზაცია საჭიროა</h2>
+            <p>გთხოვთ, გაიაროთ ავტორიზაცია მთავარ გვერდზე თქვენი დღიურის სანახავად.</p>
+            <a href="index.html" class="logout-btn" style="display: inline-block; text-decoration: none; background: var(--text-main); color: white; margin-top: 1rem;">მთავარზე გადასვლა</a>
+        </section>
+
+        <div id="protectedContent">
+            <div class="dy-page-wrap">
+                <div class="dy-page-title">
+                    <h1>Mon journal</h1>
+                    <p>შენი პირადი დღიური — წერე, ხატე, გააფორმე. აქ ხვდება შენიშვნებიც შენს დავალებებზე.</p>
+                </div>
+                <div class="dy-page-host" id="diaryHost"></div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-copyright">
+                &copy; 2026 OuiSpeak. ყველა უფლება დაცულია.
+            </div>
+            <ul class="footer-links">
+                <li><a href="contact.html">კონტაქტი</a></li>
+                <li><a href="policy.html">კონფიდენციალურობის პოლიტიკა</a></li>
+                <li><a href="code.html">აკადემიური კეთილსინდისიერების კოდექსი</a></li>
+            </ul>
+        </footer>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/pages/mistakes.js"></script>
+    <script src="js/diary.js"></script>
+</body>
+</html>

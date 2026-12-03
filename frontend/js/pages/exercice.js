@@ -1285,8 +1285,7 @@ Reply ONLY with JSON in this exact shape:
             }
             return result;
         };
-
-        const _originalSendAnswersToEmail = sendAnswersToEmail;
+     const _originalSendAnswersToEmail = sendAnswersToEmail;
         sendAnswersToEmail = async function () {
             if (aiCheckInProgress) return;
             aiCheckInProgress = true;

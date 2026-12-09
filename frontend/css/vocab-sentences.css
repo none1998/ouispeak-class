@@ -15,24 +15,24 @@ body.vs-lock { overflow: hidden; }
 .vs-overlay {
     position: fixed; inset: 0; z-index: 10050; display: none;
     align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; overflow: hidden;
-    background: linear-gradient(160deg, rgba(8, 28, 58, 0.62), rgba(8, 20, 40, 0.48));
+    background: rgba(15, 23, 42, 0.5);
     -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
 }
 .vs-overlay.vs-open { display: flex; }
 
-/* soft coloured lights floating behind the glass */
-.vs-aura { position: absolute; inset: 0; pointer-events: none; }
+/* soft coloured lights floating inside the glass card (nothing outside it) */
+.vs-aura { position: absolute; inset: 0; z-index: -3; pointer-events: none; overflow: hidden; border-radius: inherit; }
 .vs-aura span {
-    position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.75;
+    position: absolute; border-radius: 50%; filter: blur(50px); opacity: 0.55;
     animation: vsFloat 14s ease-in-out infinite alternate;
 }
-.vs-aura span:nth-child(1) { width: 46vmax; height: 46vmax; left: 8%; top: 4%; background: var(--course-color, #0055a5); }
-.vs-aura span:nth-child(2) { width: 34vmax; height: 34vmax; right: 6%; bottom: 0; background: #6fb6ff; animation-duration: 18s; animation-delay: -6s; }
-.vs-aura span:nth-child(3) { width: 22vmax; height: 22vmax; right: 24%; top: 10%; background: #ef4135; opacity: 0.35; animation-duration: 20s; animation-delay: -3s; }
+.vs-aura span:nth-child(1) { width: 70%; aspect-ratio: 1; left: -20%; top: -25%; background: var(--course-color, #0055a5); }
+.vs-aura span:nth-child(2) { width: 60%; aspect-ratio: 1; right: -20%; bottom: -25%; background: #6fb6ff; animation-duration: 18s; animation-delay: -6s; }
+.vs-aura span:nth-child(3) { width: 35%; aspect-ratio: 1; right: 5%; top: -10%; background: #ef4135; opacity: 0.22; animation-duration: 20s; animation-delay: -3s; }
 @keyframes vsFloat {
     0% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(4vmax, -3vmax) scale(1.08); }
-    100% { transform: translate(-3vmax, 3vmax) scale(0.95); }
+    50% { transform: translate(8%, 6%) scale(1.08); }
+    100% { transform: translate(-6%, -4%) scale(0.95); }
 }
 
 /* the frosted-glass card */

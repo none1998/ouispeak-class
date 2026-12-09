@@ -186,6 +186,7 @@ Reply ONLY with JSON: {"sentences":["...","...","...","...","..."]}`;
         overlay = document.createElement("div");
         overlay.className = "vs-overlay";
         overlay.innerHTML = `
+            <div class="vs-aura" aria-hidden="true"><span></span><span></span><span></span></div>
             <div class="vs-card" role="dialog" aria-modal="true" aria-labelledby="vsWord">
                 <button type="button" class="vs-close" aria-label="დახურვა"><i class="fa-solid fa-xmark"></i></button>
                 <div class="vs-head">

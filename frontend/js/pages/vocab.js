@@ -245,15 +245,16 @@
                 htmlContent += `</div>`;
             } else {
                 htmlContent += `<div class="words-grid-compact">`;
-                wordList.forEach((item) => {
+                wordList.forEach((item, idx) => {
                     htmlContent += `
-                        <div class="compact-flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="compact-flip-card" onclick="vocabWordClick(this, ${idx}, event)">
                             <div class="compact-flip-inner">
                                 <div class="compact-card-front">
                                     <div class="french-word-display">${item.french}</div>
                                 </div>
                                 <div class="compact-card-back">
                                     <div class="georgian-word-display">${item.georgian}</div>
+                                    <button type="button" class="vs-card-hint" aria-label="5 წინადადება"><i class="fa-solid fa-quote-left"></i> წინადადებები</button>
                                 </div>
                             </div>
                         </div>
@@ -380,4 +381,14 @@
                 course: studentCourse,
                 week: parseInt(String(subject).replace(/\D/g, ""), 10) || 0
             });
+        }
+
+
+        // ===== უცხო სიტყვები: 1st click = Georgian meaning; then the "წინადადებები" button = big card with 5 sentences, a click elsewhere = back to French (js/pages/vocab-sentences.js) =====
+        function vocabWordClick(cardEl, idx, ev) {
+            const subject = document.getElementById('subjectSelect').value;
+            const block = vocabDataset[studentCourse] && vocabDataset[studentCourse][subject] && vocabDataset[studentCourse][subject][2];
+            const item = block && block.vocabulary && block.vocabulary[idx];
+            if (!item || !window.VocabSentences) { cardEl.classList.toggle('flipped'); return; }
+            window.VocabSentences.cardClick(cardEl, item, { course: studentCourse, words: block.vocabulary }, ev);
         }

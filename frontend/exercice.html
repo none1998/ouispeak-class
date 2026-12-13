@@ -11,6 +11,7 @@
     
     <link rel="stylesheet" href="css/exercice.css">
     <link rel="stylesheet" href="css/nav.css">
+    <link rel="stylesheet" href="css/homework-overview.css">
     <script>
         // a student who is already logged in sees the page straight away (no white flash while we check)
         try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) document.documentElement.classList.add("has-session"); } catch (e) {}
@@ -96,7 +97,7 @@
             <main>
                 <div class="subject-selector-wrapper">
                     <select id="subjectSelect" class="subject-select" onchange="handleSubjectChange()">
-                        <option value="" disabled selected>აირჩიეთ კვირა</option>
+                        <option value="" selected>აირჩიეთ კვირა</option>
                         <option value="kvira_1">კვირა 1</option>
                         <option value="kvira_2">კვირა 2</option>
                         <option value="kvira_3">კვირა 3</option>
@@ -181,5 +182,6 @@
     <script src="js/api.js"></script>
     <script src="js/content-loader.js"></script>
     <script src="js/pages/exercice.js"></script>
+    <script src="js/pages/homework-overview.js"></script>
 </body>
 </html>

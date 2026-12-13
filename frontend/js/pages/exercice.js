@@ -161,6 +161,7 @@
                     await loadCourseContent("exercises");
                     document.getElementById('studentIdInput').value = session.user.id;
                     if (typeof loadSubjects === "function") loadSubjects();   // (old name, may not exist)
+                    if (!document.getElementById('subjectSelect').value && window.HwOverview) HwOverview.show();
                 }
             } else {
                 document.getElementById('authSection').style.display = 'block';
@@ -187,6 +188,7 @@
             restoreSavedProgress(selectedValue);
 
             if (!selectedValue) {
+                if (window.HwOverview) HwOverview.show();   // "ჩემი დავალებები" panel instead of an empty box
                 titleElement.innerText = studentCourse ? `${studentCourse} - სავარჯიშოები` : "ონლაინ სავარჯიშოები";
                 sidebar.style.display = "none";
                 if (sendBtn) sendBtn.style.display = "none";
@@ -196,6 +198,7 @@
                 return;
             }
 
+            if (window.HwOverview) HwOverview.hide();
             sidebar.style.display = "flex"; 
             const selectedText = selectElement.options[selectElement.selectedIndex].text;
             titleElement.innerText = `${studentCourse || ''} - ${selectedText}`;

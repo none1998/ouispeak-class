@@ -49,6 +49,76 @@ public class HomeworkController(AppDbContext db) : ControllerBase
         return Ok(new { Saved = true, Waiting = isNew });
     }
 
+    // ---------- Student: my own weeks (same ticks as the admin table) + this week's AI advice ----------
+    public record MyWeekRow(int Week, bool Done);
+    public record CoachRow(string WeekKey, string Text);
+    public record CoachDto(string? WeekKey, string? Text);
+
+    /// <summary>The advice changes once a week: the key is the Monday of the current week (Georgian time).</summary>
+    private static string CurrentWeekKey()
+    {
+        var today = DateTime.UtcNow.AddHours(4).Date;               // Tbilisi = UTC+4 all year
+        var monday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+        return monday.ToString("yyyy-MM-dd");
+    }
+
+    private async Task<StudentRow?> Me()
+    {
+        var authId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(authId)) return null;
+        return (await db.Database.SqlQuery<StudentRow>($"""
+            SELECT id::text AS "Id", COALESCE(trim(course), '') AS "Course"
+            FROM public."Students" WHERE auth_id::text = {authId} LIMIT 1
+            """).ToListAsync()).FirstOrDefault();
+    }
+
+    [Authorize]
+    [HttpGet("api/homework/mine")]
+    public async Task<IActionResult> Mine()
+    {
+        var me = await Me();
+        if (me == null) return NotFound("Student not found.");
+
+        var weeks = await db.Database.SqlQuery<MyWeekRow>($"""
+            SELECT "Week", ("ConfirmedAt" IS NOT NULL) AS "Done"
+            FROM content."HomeworkSubmissions"
+            WHERE "StudentId" = {me.Id} AND trim("Course") = {me.Course}
+            ORDER BY "Week"
+            """).ToListAsync();
+
+        var key = CurrentWeekKey();
+        CoachRow? coach = null;
+        try
+        {
+            coach = (await db.Database.SqlQuery<CoachRow>($"""
+                SELECT "WeekKey", "Text" FROM content."HomeworkCoach"
+                WHERE "StudentId" = {me.Id} AND "WeekKey" = {key} LIMIT 1
+                """).ToListAsync()).FirstOrDefault();
+        }
+        catch { /* sql/17 not run yet: the page still shows the weeks */ }
+
+        return Ok(new { me.Course, WeekKey = key, Weeks = weeks, Coach = coach?.Text });
+    }
+
+    /// <summary>The page writes the advice once (Gemini), then everybody reads it from here until next Monday.</summary>
+    [Authorize]
+    [HttpPut("api/homework/coach")]
+    public async Task<IActionResult> SaveCoach(CoachDto dto)
+    {
+        var me = await Me();
+        if (me == null) return NotFound("Student not found.");
+        var key = CurrentWeekKey();
+        var text = (dto.Text ?? "").Trim();
+        if (dto.WeekKey != key || text.Length < 10 || text.Length > 6000) return BadRequest("Bad advice.");
+
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO content."HomeworkCoach" ("StudentId", "WeekKey", "Text", "CreatedAt")
+            VALUES ({me.Id}, {key}, {text}, now())
+            ON CONFLICT ("StudentId", "WeekKey") DO NOTHING
+            """);
+        return NoContent();
+    }
+
     // ---------- Admin: all weeks (ticked and waiting) ----------
     [Authorize(Policy = "Admin")]
     [HttpGet("api/admin/homework")]

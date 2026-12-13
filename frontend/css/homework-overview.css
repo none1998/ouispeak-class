@@ -1,0 +1,168 @@
+/* ============================================================
+   დავალებები → "ჩემი დავალებები" panel (before a week is chosen)
+   Same look as the rest of the site: white cards, navy + blue, soft shadows.
+   ============================================================ */
+.hwo[hidden], .exercise-window[hidden] { display: none !important; }
+
+.hwo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    margin: 0 0 4rem;
+    animation: hwoIn .45s cubic-bezier(.2, .7, .2, 1) both;
+}
+@keyframes hwoIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.hwo-card {
+    background: #fff;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, .12);
+    padding: 1.6rem;
+    min-width: 0;
+}
+
+.hwo-kicker {
+    display: inline-flex; align-items: center; gap: .45rem;
+    font-size: .78rem; font-weight: 700; letter-spacing: .02em;
+    color: var(--primary, #0055a5);
+    background: #eaf2fc; padding: .3rem .7rem; border-radius: 999px;
+}
+.hwo-title { margin: .7rem 0 .2rem; font-size: 1.45rem; font-weight: 800; color: #0b2c56; line-height: 1.3; }
+.hwo-sub { margin: 0; color: var(--text-muted, #64748b); font-size: .95rem; }
+
+/* ---------- header + ring ---------- */
+.hwo-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.hwo-ring {
+    --p: 0;
+    flex: 0 0 auto;
+    width: 104px; height: 104px; border-radius: 50%;
+    display: grid; place-content: center; text-align: center;
+    background:
+        radial-gradient(closest-side, #fff 78%, transparent 79% 100%),
+        conic-gradient(var(--primary, #0055a5) calc(var(--p) * 1%), #e8eef6 0);
+    transition: background .6s;
+}
+.hwo-ring.good {
+    background:
+        radial-gradient(closest-side, #fff 78%, transparent 79% 100%),
+        conic-gradient(#16a34a calc(var(--p) * 1%), #e8eef6 0);
+}
+.hwo-ring span { font-size: 1.5rem; font-weight: 800; color: #0b2c56; line-height: 1; }
+.hwo-ring small { font-size: .62rem; color: var(--text-muted, #64748b); margin-top: .25rem; }
+
+/* ---------- 3 numbers ---------- */
+.hwo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin: 1.3rem 0 1.2rem; }
+.hwo-stat { border-radius: 14px; padding: .75rem .9rem; background: #f6f9fd; min-width: 0; }
+.hwo-stat span { overflow-wrap: anywhere; }
+.hwo-stat b { display: block; font-size: 1.5rem; line-height: 1.1; color: #0b2c56; }
+.hwo-stat span { font-size: .8rem; color: var(--text-muted, #64748b); font-weight: 600; }
+.hwo-stat.done b { color: #16a34a; }
+.hwo-stat.waiting b { color: #d97706; }
+.hwo-stat.missed b { color: #dc2626; }
+
+/* ---------- weeks row (same boxes as the admin table, read-only) ---------- */
+.hwo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: .55rem .4rem;
+}
+.hwo-week {
+    all: unset;
+    display: flex; flex-direction: column; align-items: center; gap: .3rem;
+    cursor: pointer;
+}
+.hwo-week.locked { cursor: default; opacity: .45; }
+.hwo-wn { font-size: .75rem; font-weight: 700; color: var(--text-muted, #64748b); }
+.hwo-box {
+    width: 38px; height: 38px; border-radius: 10px;
+    border: 2px solid #d5deea; background: #fff;
+    display: grid; place-items: center;
+    font-size: 1rem; font-weight: 800; color: #fff;
+    transition: transform .15s, box-shadow .15s;
+}
+.hwo-week:not(.locked):hover .hwo-box { transform: translateY(-2px); box-shadow: 0 6px 14px -6px rgba(0, 85, 165, .45); }
+.hwo-week:focus-visible .hwo-box { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.hwo-week.done .hwo-box { background: #16a34a; border-color: #16a34a; }
+.hwo-week.waiting .hwo-box { background: #fef3c7; border-color: #f59e0b; font-size: .9rem; }
+.hwo-week.missed .hwo-box { background: #fff1f2; border-color: #fca5a5; color: #dc2626; }
+.hwo-week.current .hwo-box { border: 2px dashed var(--primary, #0055a5); background: #eef5fd; animation: hwoPulse 2s ease-in-out infinite; }
+.hwo-week.current .hwo-wn { color: var(--primary, #0055a5); }
+@keyframes hwoPulse { 50% { box-shadow: 0 0 0 5px rgba(0, 85, 165, .12); } }
+
+.hwo-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; margin-top: 1.2rem; font-size: .78rem; color: var(--text-muted, #64748b); }
+.hwo-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.hwo-dot { width: 12px; height: 12px; border-radius: 4px; border: 2px solid #d5deea; background: #fff; display: inline-block; }
+.hwo-dot.done { background: #16a34a; border-color: #16a34a; }
+.hwo-dot.waiting { background: #fef3c7; border-color: #f59e0b; }
+.hwo-dot.missed { background: #fff1f2; border-color: #fca5a5; }
+.hwo-dot.current { border-style: dashed; border-color: var(--primary, #0055a5); background: #eef5fd; }
+
+/* ---------- weekly advice ---------- */
+.hwo-coach { position: relative; overflow: hidden; }
+.hwo-coach::before {                       /* soft blue light in the corner */
+    content: ""; position: absolute; inset: -40% -40% auto auto; width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(0, 85, 165, .10), transparent 65%);
+    pointer-events: none;
+}
+.hwo-coach-head { display: flex; align-items: center; gap: .85rem; margin-bottom: 1rem; position: relative; }
+.hwo-coach-ic {
+    width: 46px; height: 46px; border-radius: 14px; flex: 0 0 auto;
+    display: grid; place-items: center; font-size: 1.2rem; color: #fff;
+    background: linear-gradient(135deg, #0b2c56, #0055a5);
+    box-shadow: 0 8px 18px -8px rgba(0, 85, 165, .7);
+}
+.hwo-coach-date { font-size: .78rem; color: var(--text-muted, #64748b); margin-top: .35rem; }
+.hwo-coach-body { position: relative; }
+.hwo-coach-title { margin: 0 0 .5rem; font-size: 1.15rem; font-weight: 800; color: #0b2c56; line-height: 1.4; }
+.hwo-coach-text { margin: 0 0 1rem; color: #334155; font-size: .95rem; line-height: 1.7; }
+.hwo-coach-text.muted { color: var(--text-muted, #64748b); }
+
+.hwo-focus { background: #f6f9fd; border-radius: 14px; padding: .9rem 1rem; margin-bottom: 1rem; }
+.hwo-focus-h { font-weight: 700; font-size: .85rem; color: var(--primary, #0055a5); display: flex; gap: .45rem; align-items: center; margin-bottom: .4rem; }
+.hwo-focus ol { margin: 0; padding-left: 1.2rem; color: #334155; font-size: .9rem; line-height: 1.6; }
+.hwo-focus li + li { margin-top: .3rem; }
+
+.hwo-remind {
+    display: flex; gap: .75rem; align-items: flex-start;
+    background: #fff7ed; border-radius: 14px; padding: .9rem 1rem;
+    color: #7c2d12; font-size: .9rem; line-height: 1.6;
+}
+.hwo-remind > i { color: #ea580c; margin-top: .25rem; animation: hwoRing 2.4s ease-in-out infinite; transform-origin: top center; }
+@keyframes hwoRing { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(14deg); } 90% { transform: rotate(-12deg); } 95% { transform: rotate(6deg); } }
+.hwo-remind-weeks { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+.hwo-remind-weeks button {
+    border: none; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 700;
+    background: #fff; color: #c2410c; padding: .35rem .7rem; border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .08); transition: background .15s;
+}
+.hwo-remind-weeks button:hover { background: #ffedd5; }
+.hwo-remind-weeks i { font-size: .7rem; margin-left: .2rem; }
+
+.hwo-skel {
+    height: 14px; border-radius: 7px; margin-bottom: .7rem;
+    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 50%, #eef2f7 75%);
+    background-size: 200% 100%; animation: hwoShim 1.4s linear infinite;
+}
+.hwo-skel.short { width: 60%; }
+@keyframes hwoShim { to { background-position: -200% 0; } }
+
+@media (max-width: 900px) {
+    .hwo { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+    .hwo-card { padding: 1.15rem; }
+    .hwo-head { flex-direction: column-reverse; align-items: flex-start; }
+    .hwo-ring { width: 92px; height: 92px; }
+    .hwo-ring span { font-size: 1.25rem; }
+    .hwo-ring small { font-size: .52rem; }
+    .hwo-stats { gap: .4rem; }
+    .hwo-stat { padding: .6rem .55rem; }
+    .hwo-stat b { font-size: 1.25rem; }
+    .hwo-stat span { font-size: .68rem; }
+    .hwo-grid { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+    .hwo-box { width: 32px; height: 32px; border-radius: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hwo, .hwo-week.current .hwo-box, .hwo-remind > i, .hwo-skel { animation: none; }
+}

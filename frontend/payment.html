@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OuiSpeak - გადახდა</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/scores.css">
+    <link rel="stylesheet" href="css/payment.css">
+    <link rel="stylesheet" href="css/nav.css">
+    <script>
+        // a student who is already logged in sees the page straight away (no white flash while we check)
+        try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) document.documentElement.classList.add("has-session"); } catch (e) {}
+    </script>
+</head>
+<body>
+
+    <div class="premium-container-box">
+        <header>
+            <div class="header-container">
+                <a href="index.html" class="brand-wrapper">
+                    <img src="images/logo.png" alt="Lingono Logo" class="brand-logo">
+                </a>
+                <nav>
+                    <ul class="nav-links site-nav">
+                        <li><a href="index.html" class="sn-top">კურსები</a></li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu1">სამუშაო <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu1" role="menu">
+                                <a role="menuitem" href="exercice.html" id="exercisesNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-pen-to-square"></i></span><span class="sn-label">დავალებები</span></a>
+                                <a role="menuitem" href="vocab.html" id="vocabNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-spell-check"></i></span><span class="sn-label">ლექსიკა</span></a>
+                                <a role="menuitem" href="games.html" class=""><span class="sn-ic"><i class="fa-solid fa-gamepad"></i></span><span class="sn-label">თამაშები</span></a>
+                                <a role="menuitem" href="recordings.html" id="recordingsNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-circle-play"></i></span><span class="sn-label">ჩანაწერები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu2">ჩემი პროგრესი <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu2" role="menu">
+                                <a role="menuitem" href="scores.html" id="scoresNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-star"></i></span><span class="sn-label">ქულები</span><span class="header-student-score" id="headerStudentScoreBox"><span id="headerStudentScore">0</span>/100</span></a>
+                                <a role="menuitem" href="progress.html" class=""><span class="sn-ic"><i class="fa-solid fa-medal"></i></span><span class="sn-label">ჩემი მიღწევები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top active" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu3">გადახდა <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu3" role="menu">
+                                <a role="menuitem" href="payment.html" class="active"><span class="sn-ic"><i class="fa-solid fa-credit-card"></i></span><span class="sn-label">მიმდინარე გადასახადი</span></a>
+                                <a role="menuitem" href="payment-history.html" class=""><span class="sn-ic"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="sn-label">გადახდების ისტორია</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu4">ჩვენ შესახებ <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu4" role="menu">
+                                <a role="menuitem" href="about.html" class=""><span class="sn-ic"><i class="fa-solid fa-school"></i></span><span class="sn-label">ზოგადი ინფორმაცია</span></a>
+                                <a role="menuitem" href="contact.html" class=""><span class="sn-ic"><i class="fa-solid fa-envelope"></i></span><span class="sn-label">კონტაქტი</span></a>
+                            </div>
+                        </li>
+                    </ul>
+                    <span id="headerStudentName" hidden></span>
+                    <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">გამოსვლა</button>
+                </nav>
+            </div>
+        </header>
+
+        <section id="authRequiredMessage">
+            <i class="fas fa-lock" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1.5rem;"></i>
+            <h2>ავტორიზაცია საჭიროა</h2>
+            <p>გთხოვთ, გაიაროთ ავტორიზაცია მთავარ გვერდზე გადახდისთვის.</p>
+            <a href="index.html" class="logout-btn" style="display: inline-block; text-decoration: none; background: var(--text-main); color: white; margin-top: 1rem;">მთავარზე გადასვლა</a>
+        </section>
+
+        <div id="protectedContent">
+            <section class="intro-section">
+                <h1>გადახდა</h1>
+            </section>
+
+            <main class="pay-main">
+                <!-- result after coming back from the bank page -->
+                <div class="pay-result" id="payResult" hidden></div>
+
+                <div class="pay-card" id="payCard">
+                    <div class="pay-loading" id="payLoading"><span class="pay-spinner"></span> იტვირთება…</div>
+
+                    <div id="payContent" hidden>
+                        <div class="pay-top">
+                            <div>
+                                <p class="pay-kicker">ყოველთვიური გადასახადი</p>
+                                <h2 class="pay-course" id="payCourse">—</h2>
+                            </div>
+                            <div class="pay-price-wrap">
+                                <span class="pay-discount" id="payDiscount" hidden><i class="fa-solid fa-tag"></i> ფასდაკლება · <s id="payOldPrice"></s></span>
+                                <div class="pay-price" id="payPriceBox">
+                                    <strong id="payPrice">—</strong><span>€ / თვე</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pay-months" id="payMonths"></div>
+
+                        <div class="pay-free" id="payFree" hidden>
+                            <i class="fa-solid fa-gift"></i>
+                            <div>
+                                <b>შენთვის სწავლა უფასოა</b>
+                                <p>გადახდა საჭირო არ არის. კარგად ისწავლე! 💙</p>
+                            </div>
+                        </div>
+
+                        <div class="pay-off" id="payOff" hidden>
+                            <i class="fa-solid fa-clock"></i>
+                            <div>
+                                <b>ონლაინ გადახდა მალე ჩაირთვება</b>
+                                <p id="payOffText">ამ დროისთვის გადახდის შესახებ დაგვიკავშირდით.</p>
+                            </div>
+                        </div>
+
+                        <div id="payAction" hidden>
+                            <label class="pay-agree">
+                                <input type="checkbox" id="payAgree">
+                                <span>გავეცანი და ვეთანხმები <a href="terms.html" target="_blank">წესებს და პირობებს</a> (მათ შორის თანხის დაბრუნების პირობებს).</span>
+                            </label>
+                            <button type="button" class="pay-btn" id="payBtn" disabled>
+                                <i class="fa-solid fa-lock"></i> <span id="payBtnText">გადახდა</span>
+                            </button>
+                            <p class="pay-error" id="payError" hidden></p>
+                        </div>
+
+                        <div class="pay-secure">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <p>გადახდა ხდება <b>საქართველოს ბანკის</b> დაცულ გვერდზე. ბარათის მონაცემები ჩვენს საიტზე არ შეიყვანება და არ ინახება.</p>
+                        </div>
+                        <div class="pay-methods" aria-label="გადახდის მეთოდები">
+                            <span>VISA</span><span>Mastercard</span><span>Apple Pay</span><span>Google Pay</span>
+                        </div>
+                    </div>
+                </div>
+
+                <a class="pay-history-link" href="payment-history.html">
+                    <span class="pay-month-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                    <span><b>გადახდების ისტორია</b><small>ყველა შენი გადახდა ერთ გვერდზე</small></span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </a>
+            </main>
+        </div>
+
+        <footer>
+            <div class="footer-copyright">
+                &copy; 2026 OuiSpeak. ყველა უფლება დაცულია.
+            </div>
+            <ul class="footer-links">
+                <li><a href="contact.html">კონტაქტი</a></li>
+                <li><a href="terms.html">წესები და პირობები</a></li>
+                <li><a href="policy.html">კონფიდენციალურობის პოლიტიკა</a></li>
+                <li><a href="code.html">აკადემიური კეთილსინდისიერების კოდექსი</a></li>
+            </ul>
+        </footer>
+    </div>
+
+    <script src="js/nav.js"></script>
+
+    <script src="js/config.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/pages/payment.js"></script>
+</body>
+</html>

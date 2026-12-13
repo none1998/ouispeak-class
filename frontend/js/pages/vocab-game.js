@@ -1,5 +1,5 @@
 // ============================================================
-// Bataille de Territoire — vocabulary territory game (vs robot "Robo")
+// Bataille de mots — vocabulary territory game (vs robot "Robo"), on games.html
 // Opened from vocab.html with the "თამაში" button.
 // window.VocabGame.open({ words, phrases, weekLabel, storageKey, course })
 //
@@ -215,7 +215,7 @@
             <div class="vg-window" role="dialog" aria-modal="true">
                 <div class="vg-head">
                     <div class="vg-title"><span class="vg-title-ic"><i class="fa-solid fa-chess-board"></i></span>
-                        <span>ტერიტორიის ბრძოლა<span class="vg-sub">Bataille de Territoire · ${esc(opts.weekLabel || "")}</span></span></div>
+                        <span>Bataille de mots<span class="vg-sub">სიტყვების ბრძოლა · ${esc(opts.weekLabel || "")}</span></span></div>
                     <button class="vg-close" aria-label="დახურვა"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div class="vg-body"></div>
@@ -1063,6 +1063,11 @@ Reply ONLY with: {"items":[{"i":0,"sentence":"…","answer":"…","ka":"…"}]}`
         if (isBest) store(key, { score: y, levelName: G.level.name });
         const mistakes = [...G.mistakes.values()];
         const result = y > a ? "win" : y < a ? "lose" : "draw";
+        if (window.ouiTrack) {                                   // ჩემი პროგრესი
+            ouiTrack("game");
+            if (result === "win") ouiTrack("game_win");
+            if (G.answered >= 8 && G.correct === G.answered) ouiTrack("game_perfect");
+        }
         const head = { win: "გაიმარჯვე! 🎉", lose: "ამჯერად რობომ მოიგო", draw: "ფრე!" }[result];
         roboHide();
         body().innerHTML = `

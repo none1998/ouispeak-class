@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OuiSpeak - ჩემი პროგრესი</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/scores.css">
+    <link rel="stylesheet" href="css/progress.css">
+    <link rel="stylesheet" href="css/nav.css">
+    <script>
+        // a student who is already logged in sees the page straight away (no white flash while we check)
+        try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) document.documentElement.classList.add("has-session"); } catch (e) {}
+    </script>
+</head>
+<body>
+
+    <div class="premium-container-box">
+        <header>
+            <div class="header-container">
+                <a href="index.html" class="brand-wrapper">
+                    <img src="images/logo.png" alt="Lingono Logo" class="brand-logo">
+                </a>
+                <nav>
+                    <ul class="nav-links site-nav">
+                        <li><a href="index.html" class="sn-top">კურსები</a></li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu1">სამუშაო <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu1" role="menu">
+                                <a role="menuitem" href="exercice.html" id="exercisesNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-pen-to-square"></i></span><span class="sn-label">დავალებები</span></a>
+                                <a role="menuitem" href="vocab.html" id="vocabNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-spell-check"></i></span><span class="sn-label">ლექსიკა</span></a>
+                                <a role="menuitem" href="games.html" class=""><span class="sn-ic"><i class="fa-solid fa-gamepad"></i></span><span class="sn-label">თამაშები</span></a>
+                                <a role="menuitem" href="recordings.html" id="recordingsNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-circle-play"></i></span><span class="sn-label">ჩანაწერები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top active" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu2">ჩემი პროგრესი <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu2" role="menu">
+                                <a role="menuitem" href="scores.html" id="scoresNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-star"></i></span><span class="sn-label">ქულები</span><span class="header-student-score" id="headerStudentScoreBox"><span id="headerStudentScore">0</span>/100</span></a>
+                                <a role="menuitem" href="progress.html" class="active"><span class="sn-ic"><i class="fa-solid fa-medal"></i></span><span class="sn-label">ჩემი მიღწევები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu3">გადახდა <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu3" role="menu">
+                                <a role="menuitem" href="payment.html" class=""><span class="sn-ic"><i class="fa-solid fa-credit-card"></i></span><span class="sn-label">მიმდინარე გადასახადი</span></a>
+                                <a role="menuitem" href="payment-history.html" class=""><span class="sn-ic"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="sn-label">გადახდების ისტორია</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu4">ჩვენ შესახებ <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu4" role="menu">
+                                <a role="menuitem" href="about.html" class=""><span class="sn-ic"><i class="fa-solid fa-school"></i></span><span class="sn-label">ზოგადი ინფორმაცია</span></a>
+                                <a role="menuitem" href="contact.html" class=""><span class="sn-ic"><i class="fa-solid fa-envelope"></i></span><span class="sn-label">კონტაქტი</span></a>
+                            </div>
+                        </li>
+                    </ul>
+                    <span id="headerStudentName" hidden></span>
+                    <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">გამოსვლა</button>
+                </nav>
+            </div>
+        </header>
+
+        <section id="authRequiredMessage">
+            <i class="fas fa-lock" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1.5rem;"></i>
+            <h2>ავტორიზაცია საჭიროა</h2>
+            <p>გთხოვთ, გაიაროთ ავტორიზაცია მთავარ გვერდზე.</p>
+            <a href="index.html" class="logout-btn" style="display: inline-block; text-decoration: none; background: var(--text-main); color: white; margin-top: 1rem;">მთავარზე გადასვლა</a>
+        </section>
+
+        <div id="protectedContent">
+            <section class="intro-section">
+                <h1>ჩემი პროგრესი</h1>
+            </section>
+
+            <main class="pg-main">
+                <div class="pg-loading" id="pgLoading"><span class="pg-spinner"></span> იტვირთება…</div>
+
+                <div id="pgContent" hidden>
+                    <!-- 🔥 streak -->
+                    <section class="pg-hero">
+                        <div class="pg-flame" id="pgFlame">
+                            <span class="pg-flame-emoji">🔥</span>
+                            <b id="pgStreak">0</b>
+                        </div>
+                        <div class="pg-hero-text">
+                            <h2 id="pgStreakTitle">დღე ზედიზედ</h2>
+                            <p id="pgStreakMsg"></p>
+                            <div class="pg-week" id="pgWeek"></div>
+                        </div>
+                        <div class="pg-hero-side">
+                            <div><b id="pgBest">0</b><span>საუკეთესო სერია</span></div>
+                            <div><b id="pgDays">0</b><span>სწავლის დღე სულ</span></div>
+                        </div>
+                    </section>
+
+                    <!-- numbers -->
+                    <section class="pg-stats" id="pgStats"></section>
+
+                    <!-- calendar (month by month) -->
+                    <section class="pg-card">
+                        <div class="pg-card-head">
+                            <h3><i class="fa-solid fa-calendar-days"></i> ჩემი კალენდარი</h3>
+                            <span class="pg-legend">ნაკლები <i class="l1"></i><i class="l2"></i><i class="l3"></i> მეტი</span>
+                        </div>
+                        <div class="pg-cal-nav">
+                            <button type="button" class="pg-cal-btn" id="pgCalPrev" aria-label="წინა თვე"><i class="fa-solid fa-chevron-left"></i></button>
+                            <div class="pg-cal-title"><b id="pgCalTitle"></b><small id="pgCalSub"></small></div>
+                            <button type="button" class="pg-cal-btn" id="pgCalNext" aria-label="შემდეგი თვე"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <div class="pg-cal" id="pgCal"></div>
+                    </section>
+
+                    <!-- almost there -->
+                    <section class="pg-card" id="pgNextCard">
+                        <h3><i class="fa-solid fa-bullseye"></i> კიდევ ცოტაც და შენია!</h3>
+                        <div class="pg-next" id="pgNext"></div>
+                    </section>
+
+                    <!-- all badges -->
+                    <section class="pg-card">
+                        <div class="pg-card-head">
+                            <h3><i class="fa-solid fa-medal"></i> ჩემი ბეჯები</h3>
+                            <span class="pg-count" id="pgBadgeCount"></span>
+                        </div>
+                        <div id="pgBadges"></div>
+                        <p class="pg-private"><i class="fa-solid fa-lock"></i> შენი პროგრესი ჩანს მხოლოდ შენთვის.</p>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+        <footer>
+            <div class="footer-copyright">&copy; 2026 OuiSpeak. ყველა უფლება დაცულია.</div>
+            <ul class="footer-links">
+                <li><a href="contact.html">კონტაქტი</a></li>
+                <li><a href="terms.html">წესები და პირობები</a></li>
+                <li><a href="policy.html">კონფიდენციალურობის პოლიტიკა</a></li>
+                <li><a href="code.html">აკადემიური კეთილსინდისიერების კოდექსი</a></li>
+            </ul>
+        </footer>
+    </div>
+
+    <!-- badge details / new badge -->
+    <div class="pg-modal" id="pgModal" hidden>
+        <div class="pg-modal-card" role="dialog" aria-modal="true">
+            <button type="button" class="pg-modal-x" id="pgModalX" aria-label="დახურვა"><i class="fa-solid fa-xmark"></i></button>
+            <div id="pgModalBody"></div>
+        </div>
+    </div>
+    <canvas class="pg-confetti" id="pgConfetti"></canvas>
+
+    <script src="js/nav.js"></script>
+
+    <script src="js/config.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/pages/progress.js"></script>
+</body>
+</html>

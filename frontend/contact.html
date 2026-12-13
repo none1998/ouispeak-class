@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OuiSpeak - კონტაქტი</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/scores.css">
+    <link rel="stylesheet" href="css/legal.css">
+    <link rel="stylesheet" href="css/nav.css">
+    <script>
+        // a student who is already logged in sees the page straight away (no white flash while we check)
+        try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) document.documentElement.classList.add("has-session"); } catch (e) {}
+    </script>
+</head>
+<body>
+    <div class="premium-container-box">
+        <header>
+            <div class="header-container">
+                <a href="index.html" class="brand-wrapper">
+                    <img src="images/logo.png" alt="OuiSpeak" class="brand-logo">
+                </a>
+                <nav>
+                    <ul class="nav-links site-nav">
+                        <li><a href="index.html" class="sn-top">კურსები</a></li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu1">სამუშაო <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu1" role="menu">
+                                <a role="menuitem" href="exercice.html" id="exercisesNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-pen-to-square"></i></span><span class="sn-label">დავალებები</span></a>
+                                <a role="menuitem" href="vocab.html" id="vocabNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-spell-check"></i></span><span class="sn-label">ლექსიკა</span></a>
+                                <a role="menuitem" href="games.html" class=""><span class="sn-ic"><i class="fa-solid fa-gamepad"></i></span><span class="sn-label">თამაშები</span></a>
+                                <a role="menuitem" href="recordings.html" id="recordingsNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-circle-play"></i></span><span class="sn-label">ჩანაწერები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu2">ჩემი პროგრესი <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu2" role="menu">
+                                <a role="menuitem" href="scores.html" id="scoresNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-star"></i></span><span class="sn-label">ქულები</span><span class="header-student-score" id="headerStudentScoreBox"><span id="headerStudentScore">0</span>/100</span></a>
+                                <a role="menuitem" href="progress.html" class=""><span class="sn-ic"><i class="fa-solid fa-medal"></i></span><span class="sn-label">ჩემი მიღწევები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu3">გადახდა <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu3" role="menu">
+                                <a role="menuitem" href="payment.html" class=""><span class="sn-ic"><i class="fa-solid fa-credit-card"></i></span><span class="sn-label">მიმდინარე გადასახადი</span></a>
+                                <a role="menuitem" href="payment-history.html" class=""><span class="sn-ic"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="sn-label">გადახდების ისტორია</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top active" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu4">ჩვენ შესახებ <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu4" role="menu">
+                                <a role="menuitem" href="about.html" class=""><span class="sn-ic"><i class="fa-solid fa-school"></i></span><span class="sn-label">ზოგადი ინფორმაცია</span></a>
+                                <a role="menuitem" href="contact.html" class="active"><span class="sn-ic"><i class="fa-solid fa-envelope"></i></span><span class="sn-label">კონტაქტი</span></a>
+                            </div>
+                        </li>
+                    </ul>
+                    <span id="headerStudentName" hidden></span>
+                    <button class="logout-btn" id="logoutBtn" data-auto onclick="handleLogout()">გამოსვლა</button>
+                </nav>
+            </div>
+        </header>
+
+        <section class="intro-section">
+            <h1>კონტაქტი</h1>
+        </section>
+
+        <main class="legal">
+            <div class="legal-card">
+                <p class="lead">გაქვს კითხვა კურსის, გადახდის ან პლატფორმის შესახებ? მოგვწერე — სიამოვნებით დაგეხმარებით.</p>
+
+                <!-- click a card = the text is copied -->
+                <div class="contact-grid">
+                    <button type="button" class="contact-item" data-copy="ouispeakinfo@gmail.com">
+                        <span class="contact-ic"><i class="fa-solid fa-envelope"></i></span>
+                        <span class="contact-txt"><small>ელ-ფოსტა</small><b>ouispeakinfo@gmail.com</b></span>
+                        <span class="contact-copy"><i class="fa-regular fa-copy"></i><em>კოპირება</em></span>
+                    </button>
+                    <button type="button" class="contact-item" data-copy="+33 7 80 27 45 19">
+                        <span class="contact-ic"><i class="fa-solid fa-phone"></i></span>
+                        <span class="contact-txt"><small>ტელეფონი</small><b>+33 7 80 27 45 19</b></span>
+                        <span class="contact-copy"><i class="fa-regular fa-copy"></i><em>კოპირება</em></span>
+                    </button>
+                    <button type="button" class="contact-item" data-copy="+33 7 80 27 45 19">
+                        <span class="contact-ic"><i class="fa-brands fa-whatsapp"></i></span>
+                        <span class="contact-txt"><small>WhatsApp</small><b>+33 7 80 27 45 19</b></span>
+                        <span class="contact-copy"><i class="fa-regular fa-copy"></i><em>კოპირება</em></span>
+                    </button>
+                    <button type="button" class="contact-item" data-copy="OuiSpeak">
+                        <span class="contact-ic"><i class="fa-brands fa-facebook-f"></i></span>
+                        <span class="contact-txt"><small>Facebook</small><b>OuiSpeak</b></span>
+                        <span class="contact-copy"><i class="fa-regular fa-copy"></i><em>კოპირება</em></span>
+                    </button>
+                </div>
+
+                <h2>როდის გიპასუხებთ</h2>
+                <p>ჩვეულებრივ გპასუხობთ <b>24 საათის განმავლობაში</b> (სამუშაო დღეებში). შაბათ-კვირას პასუხს შეიძლება ცოტა მეტი დრო დასჭირდეს.</p>
+
+                <h2>რა მიუთითო წერილში</h2>
+                <ul>
+                    <li>შენი სახელი და გვარი;</li>
+                    <li>შენი კურსი (მაგ. „A2 - სასაუბრო კურსი“);</li>
+                    <li>რაში გჭირდება დახმარება — გადახდა, დავალება, ჩანაწერები, შესვლა სისტემაში…</li>
+                    <li>თუ რაღაც არ მუშაობს, მიამაგრე ეკრანის სურათი (screenshot) — ასე უფრო სწრაფად მოვაგვარებთ.</li>
+                </ul>
+
+                <h2>მომსახურების მიმწოდებელი</h2>
+                <div class="box">
+                    <p><b>ინდივიდუალური მეწარმე:</b> ნონე ქოქოევი</p>
+                    <p><b>საიდენტიფიკაციო კოდი:</b> [ს/ნ]</p>
+                </div>
+
+            </div>
+        </main>
+
+        <footer>
+            <div class="footer-copyright">&copy; 2026 OuiSpeak. ყველა უფლება დაცულია.</div>
+            <ul class="footer-links">
+                <li><a href="contact.html">კონტაქტი</a></li>
+                <li><a href="terms.html">წესები და პირობები</a></li>
+                <li><a href="policy.html">კონფიდენციალურობის პოლიტიკა</a></li>
+                <li><a href="code.html">აკადემიური კეთილსინდისიერების კოდექსი</a></li>
+            </ul>
+        </footer>
+    </div>
+    <script>
+        // click a contact card → copy the text and show "დაკოპირდა"
+        document.querySelectorAll(".contact-item[data-copy]").forEach(card => {
+            card.addEventListener("click", async () => {
+                const text = card.dataset.copy;
+                try { await navigator.clipboard.writeText(text); }
+                catch (e) {   // older browsers
+                    const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t);
+                    t.select(); document.execCommand("copy"); t.remove();
+                }
+                const label = card.querySelector(".contact-copy em"), icon = card.querySelector(".contact-copy i");
+                card.classList.add("is-copied"); label.textContent = "დაკოპირდა!"; icon.className = "fa-solid fa-check";
+                clearTimeout(card._t);
+                card._t = setTimeout(() => { card.classList.remove("is-copied"); label.textContent = "კოპირება"; icon.className = "fa-regular fa-copy"; }, 1800);
+            });
+        });
+    </script>
+    <script src="js/nav.js"></script>
+</body>
+</html>

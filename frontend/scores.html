@@ -8,6 +8,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <link rel="stylesheet" href="css/scores.css">
+    <link rel="stylesheet" href="css/nav.css">
+    <script>
+        // a student who is already logged in sees the page straight away (no white flash while we check)
+        try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) document.documentElement.classList.add("has-session"); } catch (e) {}
+    </script>
 </head>
 <body>
 
@@ -18,13 +23,40 @@
                     <img src="images/logo.png" alt="Lingono Logo" class="brand-logo">
                 </a>
                 <nav>
-                    <ul class="nav-links">
-                        <li><a href="index.html">კურსები</a></li>
-                        <li><a id="exercisesNavLink" style="cursor: pointer;">სავარჯიშოები</a></li>
-                        <li><a id="vocabNavLink" style="cursor: pointer;">ლექსიკა</a></li>
-                        <li><a href="recordings.html">ჩანაწერები</a></li>
-                        <li><a href="scores.html" class="active" id="scoresNavLink"><span id="headerStudentName">შეფასებები</span><span class="header-student-score" id="headerStudentScoreBox"><span id="headerStudentScore">0</span>/100</span></a></li>
+                    <ul class="nav-links site-nav">
+                        <li><a href="index.html" class="sn-top">კურსები</a></li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu1">სამუშაო <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu1" role="menu">
+                                <a role="menuitem" href="exercice.html" id="exercisesNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-pen-to-square"></i></span><span class="sn-label">დავალებები</span></a>
+                                <a role="menuitem" href="vocab.html" id="vocabNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-spell-check"></i></span><span class="sn-label">ლექსიკა</span></a>
+                                <a role="menuitem" href="games.html" class=""><span class="sn-ic"><i class="fa-solid fa-gamepad"></i></span><span class="sn-label">თამაშები</span></a>
+                                <a role="menuitem" href="recordings.html" id="recordingsNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-circle-play"></i></span><span class="sn-label">ჩანაწერები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top active" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu2">ჩემი პროგრესი <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu2" role="menu">
+                                <a role="menuitem" href="scores.html" id="scoresNavLink" class="active"><span class="sn-ic"><i class="fa-solid fa-star"></i></span><span class="sn-label">ქულები</span><span class="header-student-score" id="headerStudentScoreBox"><span id="headerStudentScore">0</span>/100</span></a>
+                                <a role="menuitem" href="progress.html" class=""><span class="sn-ic"><i class="fa-solid fa-medal"></i></span><span class="sn-label">ჩემი მიღწევები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu3">გადახდა <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu3" role="menu">
+                                <a role="menuitem" href="payment.html" class=""><span class="sn-ic"><i class="fa-solid fa-credit-card"></i></span><span class="sn-label">მიმდინარე გადასახადი</span></a>
+                                <a role="menuitem" href="payment-history.html" class=""><span class="sn-ic"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="sn-label">გადახდების ისტორია</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu4">ჩვენ შესახებ <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu4" role="menu">
+                                <a role="menuitem" href="about.html" class=""><span class="sn-ic"><i class="fa-solid fa-school"></i></span><span class="sn-label">ზოგადი ინფორმაცია</span></a>
+                                <a role="menuitem" href="contact.html" class=""><span class="sn-ic"><i class="fa-solid fa-envelope"></i></span><span class="sn-label">კონტაქტი</span></a>
+                            </div>
+                        </li>
                     </ul>
+                    <span id="headerStudentName" hidden></span>
                     <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">გამოსვლა</button>
                 </nav>
             </div>
@@ -145,6 +177,8 @@
             </ul>
         </footer>
     </div>
+
+    <script src="js/nav.js"></script>
 
     <script src="js/config.js"></script>
     <script src="js/common.js"></script>

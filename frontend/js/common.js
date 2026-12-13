@@ -37,3 +37,60 @@ async function loadHeaderScore(userEmail) {
         console.error(err);
     }
 }
+
+// ============================================================
+// "ჩემი პროგრესი" — small, private activity log (for the 🔥 streak and the badges).
+// Pages call:  ouiTrack("card")  or  ouiTrack("exercise", "week3-block2")
+//   kind      = what the student did (card, sentences, game, game_win, game_perfect, exercise,
+//               delf, journal, robot, recording)
+//   onceKey   = optional: count it only once per day for this key (e.g. the same word card)
+// Messages are grouped and sent a few seconds later (one small request).
+// ============================================================
+(function () {
+    const ONCE_STORE = "ouispeak-track-once";
+    let queue = {}, timer = null;
+
+    function localDay(d = new Date()) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function seenToday(key) {
+        try {
+            const today = localDay();
+            let s = JSON.parse(localStorage.getItem(ONCE_STORE) || "{}");
+            if (s.day !== today) s = { day: today, keys: [] };
+            if (s.keys.includes(key)) return true;
+            s.keys.push(key);
+            if (s.keys.length > 800) s.keys = s.keys.slice(-800);
+            localStorage.setItem(ONCE_STORE, JSON.stringify(s));
+        } catch (e) { /* private mode: just count it */ }
+        return false;
+    }
+    async function flush() {
+        timer = null;
+        const items = Object.entries(queue).map(([kind, n]) => ({ kind, n }));
+        queue = {};
+        if (!items.length || typeof API_URL === "undefined" || typeof _supabase === "undefined") return;
+        try {
+            const { data } = await _supabase.auth.getSession();
+            const token = data && data.session && data.session.access_token;
+            if (!token) return;
+            await fetch(API_URL + "/api/progress/track", {
+                method: "POST", keepalive: true,
+                headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+                body: JSON.stringify({ date: localDay(), items })
+            });
+        } catch (e) { /* never disturb the student */ }
+    }
+    window.ouiTrack = function (kind, onceKey) {
+        if (!kind) return;
+        if (onceKey && seenToday(kind + ":" + onceKey)) return;
+        queue[kind] = (queue[kind] || 0) + 1;
+        // night owl 🦉 / early bird 🐦 badges
+        const h = new Date().getHours();
+        if ((h >= 23 || h < 4) && !seenToday("night")) queue.night = 1;
+        if (h >= 5 && h < 8 && !seenToday("early")) queue.early = 1;
+        clearTimeout(timer);
+        timer = setTimeout(flush, 2500);
+    };
+    window.addEventListener("pagehide", () => { if (timer) { clearTimeout(timer); flush(); } });
+})();

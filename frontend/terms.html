@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OuiSpeak - წესები და პირობები</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/scores.css">
+    <style>
+        .terms { max-width: 820px; margin: 0 auto; padding: 0 1.5rem 3rem; box-sizing: border-box; color: #1e293b; }
+        .terms-card { background: #fff; border-radius: 24px; padding: 2rem 2.25rem; box-shadow: 0 20px 45px -28px rgba(8, 44, 85, 0.5); }
+        .terms h2 { font-size: 1.1rem; color: #082c55; margin: 1.75rem 0 0.5rem; }
+        .terms h2:first-of-type { margin-top: 0; }
+        .terms p, .terms li { font-size: 0.95rem; line-height: 1.7; }
+        .terms ul { padding-left: 1.2rem; margin: 0.4rem 0; }
+        .terms .updated { color: #64748b; font-size: 0.85rem; margin-top: 2rem; }
+        .terms .company { background: #f1f6fc; border-radius: 14px; padding: 1rem 1.2rem; }
+        .terms .company p { margin: 0.15rem 0; }
+        @media (max-width: 640px) { .terms { padding: 0 0.25rem 2rem; } .terms-card { padding: 1.4rem 1.2rem; } }
+    </style>
+    <link rel="stylesheet" href="css/nav.css">
+    <script>
+        // a student who is already logged in sees the page straight away (no white flash while we check)
+        try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) document.documentElement.classList.add("has-session"); } catch (e) {}
+    </script>
+</head>
+<body>
+    <div class="premium-container-box">
+        <header>
+            <div class="header-container">
+                <a href="index.html" class="brand-wrapper">
+                    <img src="images/logo.png" alt="OuiSpeak" class="brand-logo">
+                </a>
+                <nav>
+                    <ul class="nav-links site-nav">
+                        <li><a href="index.html" class="sn-top">კურსები</a></li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu1">სამუშაო <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu1" role="menu">
+                                <a role="menuitem" href="exercice.html" id="exercisesNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-pen-to-square"></i></span><span class="sn-label">დავალებები</span></a>
+                                <a role="menuitem" href="vocab.html" id="vocabNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-spell-check"></i></span><span class="sn-label">ლექსიკა</span></a>
+                                <a role="menuitem" href="games.html" class=""><span class="sn-ic"><i class="fa-solid fa-gamepad"></i></span><span class="sn-label">თამაშები</span></a>
+                                <a role="menuitem" href="recordings.html" id="recordingsNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-circle-play"></i></span><span class="sn-label">ჩანაწერები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu2">ჩემი პროგრესი <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu2" role="menu">
+                                <a role="menuitem" href="scores.html" id="scoresNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-star"></i></span><span class="sn-label">ქულები</span><span class="header-student-score" id="headerStudentScoreBox"><span id="headerStudentScore">0</span>/100</span></a>
+                                <a role="menuitem" href="progress.html" class=""><span class="sn-ic"><i class="fa-solid fa-medal"></i></span><span class="sn-label">ჩემი მიღწევები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu3">გადახდა <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu3" role="menu">
+                                <a role="menuitem" href="payment.html" class=""><span class="sn-ic"><i class="fa-solid fa-credit-card"></i></span><span class="sn-label">მიმდინარე გადასახადი</span></a>
+                                <a role="menuitem" href="payment-history.html" class=""><span class="sn-ic"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="sn-label">გადახდების ისტორია</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu4">ჩვენ შესახებ <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu4" role="menu">
+                                <a role="menuitem" href="about.html" class=""><span class="sn-ic"><i class="fa-solid fa-school"></i></span><span class="sn-label">ზოგადი ინფორმაცია</span></a>
+                                <a role="menuitem" href="contact.html" class=""><span class="sn-ic"><i class="fa-solid fa-envelope"></i></span><span class="sn-label">კონტაქტი</span></a>
+                            </div>
+                        </li>
+                    </ul>
+                    <span id="headerStudentName" hidden></span>
+                    <button class="logout-btn" id="logoutBtn" data-auto onclick="handleLogout()">გამოსვლა</button>
+                </nav>
+            </div>
+        </header>
+
+        <section class="intro-section">
+            <h1>წესები და პირობები</h1>
+        </section>
+
+        <main class="terms">
+            <div class="terms-card">
+                <h2>1. მომსახურების მიმწოდებელი</h2>
+                <div class="company">
+                    <p><b>ინდივიდუალური მეწარმე:</b> ნონე ქოქოევი</p>
+                    <p><b>საიდენტიფიკაციო კოდი:</b> [ს/ნ]</p>
+                    <p><b>ელ-ფოსტა:</b> ouispeakinfo@gmail.com</p>
+                    <p><b>ტელეფონი:</b> +33 7 80 27 45 19</p>
+                </div>
+                <p>ეს წესები ვრცელდება OuiSpeak-ის ონლაინ პლატფორმაზე (class.ouispeak.ge) და ფრანგული ენის კურსებზე. გადახდით თქვენ ადასტურებთ, რომ გაეცანით და ეთანხმებით ამ წესებს.</p>
+
+                <h2>2. მომსახურება</h2>
+                <p>OuiSpeak გთავაზობთ ფრანგული ენის ონლაინ კურსებს: ჯგუფურ გაკვეთილებს, გაკვეთილების ჩანაწერებს, სავარჯიშოებს, ლექსიკას და შეფასებებს პლატფორმაზე. კურსის შინაარსი და განრიგი მითითებულია კურსის სილაბუსში.</p>
+
+                <h2>3. ფასი და გადახდა</h2>
+                <ul>
+                    <li>კურსის საფასური იხდება <b>ყოველთვიურად</b>, <b>ევროში (€)</b>. თითოეული კურსის თვიური ფასი ჩანს გვერდზე „გადახდა“ სისტემაში შესვლის შემდეგ.</li>
+                    <li>ზოგიერთ სტუდენტს შეიძლება ჰქონდეს ინდივიდუალური ფასი (ფასდაკლება), რომელსაც OuiSpeak ადგენს. ასეთ შემთხვევაში გვერდზე „გადახდა“ ჩანს სწორედ თქვენი ფასი.</li>
+                    <li>თვის საფასური იხდება <b>წინასწარ</b>, შესაბამისი თვის დასაწყისში. შესაძლებელია მომდევნო თვის წინასწარ გადახდაც.</li>
+                    <li>ონლაინ გადახდა ხდება Visa / Mastercard ბარათით, Apple Pay-ით ან Google Pay-ით <b>საქართველოს ბანკის</b> დაცულ გადახდის გვერდზე. ბარათის მონაცემები OuiSpeak-ის საიტზე არ შეიყვანება და არ ინახება.</li>
+                    <li>გადახდის დადასტურება ჩანს გვერდზე „გადახდა“ → „გადახდების ისტორია“.</li>
+                    <li>გადაუხდელობის შემთხვევაში OuiSpeak-ს შეუძლია დროებით შეზღუდოს პლატფორმაზე წვდომა გადახდამდე.</li>
+                </ul>
+
+                <!-- ✏️ CHECK: these refund rules are a proposal — change the days/conditions to your own rules -->
+                <h2>4. თანხის დაბრუნება</h2>
+                <ul>
+                    <li>თუ თვის საფასური გადაიხადეთ და გადაიფიქრეთ <b>ამ თვის პირველ გაკვეთილამდე</b>, თანხა დაგიბრუნდებათ სრულად.</li>
+                    <li>პირველი გაკვეთილის შემდეგ მიმდინარე თვის საფასური არ ბრუნდება, გარდა იმ შემთხვევისა, როცა გაკვეთილები OuiSpeak-ის მიზეზით არ ჩატარდა.</li>
+                    <li>თუ შეცდომით ერთი და იგივე თვე ორჯერ გადაიხადეთ, ზედმეტი თანხა დაგიბრუნდებათ სრულად.</li>
+                    <li>დაბრუნების მოთხოვნა გამოგზავნეთ ელ-ფოსტაზე ouispeakinfo@gmail.com (მიუთითეთ სახელი, კურსი და თვე). თანხა ბრუნდება იმავე ბარათზე, რომლითაც გადაიხადეთ, ჩვეულებრივ <b>10 სამუშაო დღის</b> განმავლობაში (ბანკის მიხედვით).</li>
+                </ul>
+
+                <h2>5. კურსის შეწყვეტა</h2>
+                <p>კურსის შეწყვეტა შეგიძლიათ ნებისმიერ დროს: უბრალოდ აღარ გადაიხადოთ მომდევნო თვე და შეგვატყობინოთ ელ-ფოსტით. ავტომატური ჩამოჭრა ბარათიდან არ ხდება.</p>
+
+                <h2>6. სტუდენტის ვალდებულებები</h2>
+                <ul>
+                    <li>ანგარიში პირადია: არ გადასცეთ თქვენი შესასვლელი მონაცემები სხვას.</li>
+                    <li>კურსის მასალები (ჩანაწერები, სავარჯიშოები, PDF-ები) განკუთვნილია მხოლოდ პირადი სწავლისთვის და მათი გავრცელება დაუშვებელია.</li>
+                    <li>სტუდენტი იცავს <a href="code.html">აკადემიური კეთილსინდისიერების კოდექსს</a>.</li>
+                </ul>
+
+                <h2>7. პერსონალური მონაცემები</h2>
+                <p>პერსონალური მონაცემების დამუშავება ხდება <a href="policy.html">კონფიდენციალურობის პოლიტიკის</a> მიხედვით.</p>
+
+                <h2>8. ცვლილებები და კონტაქტი</h2>
+                <p>OuiSpeak-ს შეუძლია განაახლოს ეს წესები; ახალი ვერსია ქვეყნდება ამ გვერდზე. კითხვების შემთხვევაში მოგვწერეთ: ouispeakinfo@gmail.com.</p>
+
+                <p class="updated">ბოლო განახლება: 12 დეკემბერი 2026</p>
+            </div>
+        </main>
+
+        <footer>
+            <div class="footer-copyright">&copy; 2026 OuiSpeak. ყველა უფლება დაცულია.</div>
+            <ul class="footer-links">
+                <li><a href="contact.html">კონტაქტი</a></li>
+                <li><a href="policy.html">კონფიდენციალურობის პოლიტიკა</a></li>
+                <li><a href="code.html">აკადემიური კეთილსინდისიერების კოდექსი</a></li>
+            </ul>
+        </footer>
+    </div>
+    <script src="js/nav.js"></script>
+</body>
+</html>

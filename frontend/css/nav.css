@@ -1,0 +1,68 @@
+/* ===== Main menu with dropdowns (js/nav.js) — same look as the portal ===== */
+.nav-links.site-nav { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+.site-nav > li { position: relative; }
+.site-nav .sn-top {
+    display: inline-flex; align-items: center; gap: 6px; padding: 0.55rem 0.9rem; border-radius: 12px;
+    border: none; background: transparent; cursor: pointer; font: inherit; font-size: 0.95rem; font-weight: 500;
+    color: var(--text-muted, #64748b); text-decoration: none; white-space: nowrap; transition: background 0.2s, color 0.2s;
+}
+.site-nav .sn-top:hover, .site-nav .sn-dd.open > .sn-top { background: #eaf2fb; color: #0055a5; }
+.site-nav .sn-top.active { color: #0055a5; font-weight: 700; }
+.sn-chev { font-size: 0.65rem; transition: transform 0.25s; }
+.sn-dd.open .sn-chev { transform: rotate(180deg); }
+
+.sn-menu {
+    position: absolute; top: calc(100% + 8px); left: 50%; z-index: 1000; min-width: 230px; padding: 8px;
+    background: #fff; border-radius: 18px; box-shadow: 0 24px 50px -20px rgba(8, 44, 85, 0.45), 0 0 0 1px rgba(15, 23, 42, 0.04);
+    opacity: 0; visibility: hidden; transform: translate(-50%, -6px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+.sn-menu::before {   /* keeps the menu open while the mouse moves down to it */
+    content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px;
+}
+.sn-dd.open > .sn-menu { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (hover: hover) and (min-width: 769px) {
+    .sn-dd:hover > .sn-menu { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+    .sn-dd:hover > .sn-top { background: #eaf2fb; color: #0055a5; }
+    .sn-dd:hover .sn-chev { transform: rotate(180deg); }
+}
+.nav-links.site-nav .sn-menu a {
+    display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.7rem; border-radius: 12px;
+    color: #0f172a; text-decoration: none; font-weight: 600; font-size: 0.92rem; white-space: nowrap;
+}
+.nav-links.site-nav .sn-menu a:hover { background: #f1f6fc; color: #0055a5; }
+.nav-links.site-nav .sn-menu a.active { background: #eaf2fb; color: #0055a5; }
+.sn-ic {
+    flex: 0 0 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+    background: #eaf2fb; color: #0055a5; font-size: 0.85rem;
+}
+.sn-menu a.active .sn-ic { background: #0055a5; color: #fff; }
+.sn-label { flex: 1; }
+.nav-links.site-nav .sn-menu a .header-student-score { margin-left: 6px; }
+
+/* the old menu wrote "შეფასებები" after the scores link with CSS: not needed in the new menu */
+.site-nav #scoresNavLink::after { content: none !important; }
+
+@media (max-width: 1100px) {
+    .site-nav .sn-top { padding: 0.5rem 0.65rem; font-size: 0.9rem; }
+}
+@media (max-width: 768px) {
+    .nav-links.site-nav { justify-content: center; gap: 0.15rem; }
+    .site-nav > li { position: static; }
+    .sn-menu { left: 50%; top: auto; margin-top: 6px; min-width: min(300px, calc(100vw - 32px)); }
+}
+
+/* small loader while a page checks the login (exercice.html, vocab.html) */
+.page-loading { display: flex; justify-content: center; padding: 6rem 0; }
+.page-loading-spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(0, 85, 165, 0.15); border-top-color: #0055a5; animation: pageLoadSpin 0.8s linear infinite; }
+@keyframes pageLoadSpin { to { transform: rotate(360deg); } }
+/* already logged in (a saved login was found): show the page at once, the login check runs in the background */
+html.has-session #protectedContent { display: block; }
+html.has-session #pageLoading { display: none; }
+
+/* logged-in students: the logout button is there from the very first moment,
+   so the menu titles don't jump sideways when the login check finishes */
+html.has-session #logoutBtn { display: block; }
+
+/* info pages (about, contact, terms…): the button only shows for a logged-in student */
+#logoutBtn[data-auto] { display: none; }
+html.has-session #logoutBtn[data-auto] { display: block; }

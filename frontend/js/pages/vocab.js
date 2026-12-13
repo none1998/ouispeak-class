@@ -109,6 +109,7 @@
 
                 // Standard workflow for active profiles
                 document.getElementById('authSection').style.display = 'none';
+                { const pl = document.getElementById('pageLoading'); if (pl) pl.remove(); }
                 document.getElementById('protectedContent').style.display = 'block';
                 document.getElementById('logoutBtn').style.display = 'block';
                 
@@ -121,6 +122,7 @@
                 }
             } else {
                 document.getElementById('authSection').style.display = 'block';
+                { const pl = document.getElementById('pageLoading'); if (pl) pl.remove(); }
                 document.getElementById('protectedContent').style.display = 'none';
                 document.getElementById('logoutBtn').style.display = 'none';
             }
@@ -229,7 +231,7 @@
                 htmlContent += `<div class="flashcard-grid-two-up">`;
                 wordList.forEach((item) => {
                     htmlContent += `
-                        <div class="premium-flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="premium-flip-card" onclick="this.classList.toggle('flipped'); if (window.ouiTrack && this.classList.contains('flipped')) ouiTrack('card', this.textContent.trim().slice(0, 60));">
                             <div class="premium-flip-inner">
                                 <div class="premium-card-front">
                                     <div class="french-text-display">${item.french}</div>
@@ -263,19 +265,14 @@
                 htmlContent += `</div>`;
             }
 
-            // Buttons at the end of the block: "თამაში" (both blocks) + "გადმოწერა" (words block)
-            htmlContent += `<div class="download-btn-container vg-btn-row">`;
+            // Button at the end of the words block: "გადმოწერა" (the game is now on games.html → "თამაშები")
             if (currentActiveBlock === 2) {
-                htmlContent += `
+                htmlContent += `<div class="download-btn-container">
                         <button class="download-vocab-btn" onclick="downloadAsWord()">
                             <i class="fa-solid fa-file-word"></i> გადმოწერა
-                        </button>`;
-            }
-            htmlContent += `
-                        <button class="download-vocab-btn vg-play-btn" onclick="openVocabGame()">
-                            <i class="fa-solid fa-chess-board"></i> თამაში
                         </button>
                     </div>`;
+            }
 
             container.innerHTML = htmlContent;
         }
@@ -356,7 +353,11 @@
         downloadAsWord = downloadVocabPdf;
 
 
-        checkUserSession();
+        checkUserSession().catch(err => {             // never stay on the loader: show the login form
+            console.error(err);
+            const pl = document.getElementById('pageLoading'); if (pl) pl.remove();
+            if (document.getElementById('protectedContent').style.display !== 'block') document.getElementById('authSection').style.display = 'block';
+        });
         _supabase.auth.getSession().then(({ data }) => {
         if (data && data.session && data.session.user) {
             loadHeaderScore(data.session.user.email);
@@ -389,6 +390,6 @@
             const subject = document.getElementById('subjectSelect').value;
             const block = vocabDataset[studentCourse] && vocabDataset[studentCourse][subject] && vocabDataset[studentCourse][subject][2];
             const item = block && block.vocabulary && block.vocabulary[idx];
-            if (!item || !window.VocabSentences) { cardEl.classList.toggle('flipped'); return; }
+            if (!item || !window.VocabSentences) { cardEl.classList.toggle('flipped'); if (window.ouiTrack) ouiTrack('card', cardEl.textContent.trim().slice(0, 60)); return; }
             window.VocabSentences.cardClick(cardEl, item, { course: studentCourse, words: block.vocabulary }, ev);
         }

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OuiSpeak Admin - Payments</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/payments-admin.css">
+</head>
+<body class="pa-body">
+    <div class="pa-wrap">
+        <div class="pa-head">
+            <div>
+                <a class="pa-back" href="admin.html"><i class="fa-solid fa-arrow-left"></i> Admin</a>
+                <h1>Payments</h1>
+            </div>
+            <label class="pa-month">Month <input type="month" id="paMonth"></label>
+        </div>
+
+        <div class="pa-msg" id="paMsg" hidden></div>
+        <div class="pa-bank" id="paBank" hidden></div>
+
+        <section class="pa-card" id="paPricesCard" hidden>
+            <h2><i class="fa-solid fa-tag"></i> Monthly price per course</h2>
+            <p class="muted">The normal price students pay every month (in €). Leave empty = no online payment for that course. For a discount (or 0 = free), use the <i class="fa-solid fa-pen"></i> button next to a student below.</p>
+            <div class="table-scroll">
+                <table class="pa-table" id="paPrices"></table>
+            </div>
+        </section>
+
+        <section class="pa-card" id="paListCard" hidden>
+            <div class="pa-list-head">
+                <h2><i class="fa-solid fa-receipt"></i> <span id="paListTitle">Who paid</span></h2>
+                <div class="pa-tools">
+                    <input type="search" id="paSearch" placeholder="Search a student…">
+                    <label class="pa-check"><input type="checkbox" id="paShowInactive"> show inactive</label>
+                </div>
+            </div>
+            <div class="pa-stats" id="paStats"></div>
+            <div class="table-scroll">
+                <table class="pa-table" id="paList"></table>
+            </div>
+        </section>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/admin-2fa.js"></script>
+    <script src="js/pages/payments-admin.js"></script>
+</body>
+</html>

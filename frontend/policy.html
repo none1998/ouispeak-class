@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OuiSpeak - კონფიდენციალურობის პოლიტიკა</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/scores.css">
+    <link rel="stylesheet" href="css/legal.css">
+    <link rel="stylesheet" href="css/nav.css">
+    <script>
+        // a student who is already logged in sees the page straight away (no white flash while we check)
+        try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) document.documentElement.classList.add("has-session"); } catch (e) {}
+    </script>
+</head>
+<body>
+    <div class="premium-container-box">
+        <header>
+            <div class="header-container">
+                <a href="index.html" class="brand-wrapper">
+                    <img src="images/logo.png" alt="OuiSpeak" class="brand-logo">
+                </a>
+                <nav>
+                    <ul class="nav-links site-nav">
+                        <li><a href="index.html" class="sn-top">კურსები</a></li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu1">სამუშაო <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu1" role="menu">
+                                <a role="menuitem" href="exercice.html" id="exercisesNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-pen-to-square"></i></span><span class="sn-label">დავალებები</span></a>
+                                <a role="menuitem" href="vocab.html" id="vocabNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-spell-check"></i></span><span class="sn-label">ლექსიკა</span></a>
+                                <a role="menuitem" href="games.html" class=""><span class="sn-ic"><i class="fa-solid fa-gamepad"></i></span><span class="sn-label">თამაშები</span></a>
+                                <a role="menuitem" href="recordings.html" id="recordingsNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-circle-play"></i></span><span class="sn-label">ჩანაწერები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu2">ჩემი პროგრესი <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu2" role="menu">
+                                <a role="menuitem" href="scores.html" id="scoresNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-star"></i></span><span class="sn-label">ქულები</span><span class="header-student-score" id="headerStudentScoreBox"><span id="headerStudentScore">0</span>/100</span></a>
+                                <a role="menuitem" href="progress.html" class=""><span class="sn-ic"><i class="fa-solid fa-medal"></i></span><span class="sn-label">ჩემი მიღწევები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu3">გადახდა <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu3" role="menu">
+                                <a role="menuitem" href="payment.html" class=""><span class="sn-ic"><i class="fa-solid fa-credit-card"></i></span><span class="sn-label">მიმდინარე გადასახადი</span></a>
+                                <a role="menuitem" href="payment-history.html" class=""><span class="sn-ic"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="sn-label">გადახდების ისტორია</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu4">ჩვენ შესახებ <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu4" role="menu">
+                                <a role="menuitem" href="about.html" class=""><span class="sn-ic"><i class="fa-solid fa-school"></i></span><span class="sn-label">ზოგადი ინფორმაცია</span></a>
+                                <a role="menuitem" href="contact.html" class=""><span class="sn-ic"><i class="fa-solid fa-envelope"></i></span><span class="sn-label">კონტაქტი</span></a>
+                            </div>
+                        </li>
+                    </ul>
+                    <span id="headerStudentName" hidden></span>
+                    <button class="logout-btn" id="logoutBtn" data-auto onclick="handleLogout()">გამოსვლა</button>
+                </nav>
+            </div>
+        </header>
+
+        <section class="intro-section">
+            <h1>კონფიდენციალურობის პოლიტიკა</h1>
+        </section>
+
+        <main class="legal">
+            <div class="legal-card">
+                <p class="lead">ეს პოლიტიკა განმარტავს, რა პერსონალურ მონაცემებს აგროვებს OuiSpeak-ის პლატფორმა (class.ouispeak.ge), რისთვის იყენებს მათ და როგორ იცავს. მონაცემები მუშავდება საქართველოს კანონის „პერსონალურ მონაცემთა დაცვის შესახებ“ შესაბამისად.</p>
+
+                <h2>1. ვინ ამუშავებს მონაცემებს</h2>
+                <div class="box">
+                    <p><b>ინდივიდუალური მეწარმე:</b> ნონე ქოქოევი, ს/ნ [ს/ნ]</p>
+                    <p><b>ელ-ფოსტა:</b> ouispeakinfo@gmail.com</p>
+                </div>
+
+                <h2>2. რა მონაცემებს ვაგროვებთ</h2>
+                <ul>
+                    <li><b>ანგარიშის მონაცემები:</b> სახელი, გვარი, ელ-ფოსტა, კურსი და ჯგუფი.</li>
+                    <li><b>სწავლის მონაცემები:</b> სავარჯიშოების პასუხები, წერითი დავალებები, ხმოვანი ჩანაწერები (speaking), შეფასებები და ქულები, დავალებების შესრულების თარიღები.</li>
+                    <li><b>პირადი დღიური (Mon journal):</b> რასაც შენ წერ, ხატავ ან ატვირთავ (მაგ. ფოტოები). დღიური ჩანს მხოლოდ შენთვის.</li>
+                    <li><b>რობოტთან საუბარი (OuiBot):</b> შენი შეტყობინებები და რობოტის პარამეტრები.</li>
+                    <li><b>გადახდის მონაცემები:</b> რომელი თვე გადაიხადე, თანხა და თარიღი. <b>ბარათის მონაცემებს ჩვენ არ ვხედავთ და არ ვინახავთ</b> — მათ ამუშავებს საქართველოს ბანკი თავის დაცულ გვერდზე.</li>
+                    <li><b>ტექნიკური მონაცემები:</b> ბრაუზერის მეხსიერებაში (localStorage) ინახება მცირე პარამეტრები, მაგ. სისტემაში შესვლის სესია და შეტყობინებების ჩვენება/დამალვა. რეკლამის ან თვალთვალის cookie-ებს არ ვიყენებთ.</li>
+                </ul>
+
+                <h2>3. რისთვის ვიყენებთ მონაცემებს</h2>
+                <ul>
+                    <li>კურსის ჩატარებისთვის: გაკვეთილები, დავალებები, შეფასებები და პროგრესის ჩვენება;</li>
+                    <li>დავალებების ავტომატური შემოწმებისთვის და უკუკავშირისთვის;</li>
+                    <li>ყოველთვიური გადახდის აღრიცხვისთვის;</li>
+                    <li>შენთან დასაკავშირებლად (მაგ. კურსის ან გადახდის საკითხებზე);</li>
+                    <li>პლატფორმის უსაფრთხოებისა და გამართული მუშაობისთვის.</li>
+                </ul>
+                <p>შენს მონაცემებს <b>არ ვყიდით</b> და არ ვიყენებთ რეკლამისთვის.</p>
+
+                <h2>4. ხელოვნური ინტელექტი (AI)</h2>
+                <p>დავალებების შესწორებისთვის, სავარჯიშოების მაგალითებისთვის და რობოტ OuiBot-ისთვის ვიყენებთ AI სერვისებს (Google Gemini, OpenAI). ამ სერვისებს ეგზავნება მხოლოდ ის ტექსტი ან ჩანაწერი, რომელიც შესამოწმებლად არის საჭირო. რობოტის ხმისთვის ვიყენებთ Google Cloud Text-to-Speech-ს.</p>
+
+                <h2>5. ვის ვუზიარებთ მონაცემებს</h2>
+                <p>მონაცემები ინახება და მუშავდება სანდო სერვისების დახმარებით, მხოლოდ პლატფორმის მუშაობისთვის საჭირო მოცულობით:</p>
+                <ul>
+                    <li><b>Supabase</b> — მონაცემთა ბაზა, ფაილები და სისტემაში შესვლა;</li>
+                    <li><b>Render</b> და <b>Netlify</b> — საიტის და სერვერის ჰოსტინგი;</li>
+                    <li><b>Google</b> (Gemini, Text-to-Speech) და <b>OpenAI</b> — AI ფუნქციები;</li>
+                    <li><b>საქართველოს ბანკი</b> — ონლაინ გადახდა.</li>
+                </ul>
+                <p>ზოგიერთი ეს სერვისი მონაცემებს ინახავს საქართველოს ფარგლებს გარეთ (მაგ. ევროკავშირში ან აშშ-ში). კანონის მოთხოვნის შემთხვევაში მონაცემები შეიძლება გადაეცეს სახელმწიფო ორგანოებს.</p>
+
+                <h2>6. რამდენ ხანს ვინახავთ</h2>
+                <ul>
+                    <li>სწავლის მონაცემებს — სანამ კურსზე ხარ და კურსის დასრულებიდან მაქსიმუმ <b>2 წელი</b>;</li>
+                    <li>გადახდის ჩანაწერებს — საგადასახადო კანონმდებლობით დადგენილი ვადით;</li>
+                    <li>დღიურს — სანამ თავად არ წაშლი ან ანგარიშის წაშლას არ მოითხოვ.</li>
+                </ul>
+
+                <h2>7. როგორ ვიცავთ მონაცემებს</h2>
+                <ul>
+                    <li>საიტი მუშაობს დაცული კავშირით (HTTPS);</li>
+                    <li>თითოეული სტუდენტი ხედავს მხოლოდ საკუთარ მონაცემებს;</li>
+                    <li>ადმინისტრაციულ გვერდზე შესვლა დაცულია ორსაფეხურიანი ვერიფიკაციით;</li>
+                    <li>ბარათის მონაცემები ჩვენს სისტემაში საერთოდ არ ხვდება.</li>
+                </ul>
+
+                <h2>8. შენი უფლებები</h2>
+                <p>შეგიძლია ნებისმიერ დროს მოითხოვო:</p>
+                <ul>
+                    <li>ინფორმაცია, რა მონაცემები გვაქვს შენ შესახებ, და მათი ასლი;</li>
+                    <li>არასწორი მონაცემების გასწორება;</li>
+                    <li>მონაცემების ან ანგარიშის წაშლა (გარდა იმისა, რისი შენახვაც კანონით გვევალება);</li>
+                    <li>მონაცემთა დამუშავების შეზღუდვა ან თანხმობის გამოხმობა.</li>
+                </ul>
+                <p>მოთხოვნა გამოგზავნე ელ-ფოსტაზე <a href="mailto:ouispeakinfo@gmail.com">ouispeakinfo@gmail.com</a>. გიპასუხებთ კანონით დადგენილ ვადაში. თუ ფიქრობ, რომ შენი უფლებები დაირღვა, შეგიძლია მიმართო საქართველოს პერსონალურ მონაცემთა დაცვის სამსახურს.</p>
+
+                <h2>9. არასრულწლოვნები</h2>
+                <p>თუ სტუდენტი 18 წლამდეა, რეგისტრაცია და გადახდა ხდება მშობლის ან კანონიერი წარმომადგენლის თანხმობით.</p>
+
+                <h2>10. ცვლილებები</h2>
+                <p>ეს პოლიტიკა შეიძლება განახლდეს. ახალი ვერსია ქვეყნდება ამ გვერდზე, განახლების თარიღით.</p>
+
+                <p class="updated">ბოლო განახლება: 12 დეკემბერი 2026</p>
+            </div>
+        </main>
+
+        <footer>
+            <div class="footer-copyright">&copy; 2026 OuiSpeak. ყველა უფლება დაცულია.</div>
+            <ul class="footer-links">
+                <li><a href="contact.html">კონტაქტი</a></li>
+                <li><a href="terms.html">წესები და პირობები</a></li>
+                <li><a href="policy.html">კონფიდენციალურობის პოლიტიკა</a></li>
+                <li><a href="code.html">აკადემიური კეთილსინდისიერების კოდექსი</a></li>
+            </ul>
+        </footer>
+    </div>
+    <script src="js/nav.js"></script>
+</body>
+</html>

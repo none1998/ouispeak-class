@@ -72,6 +72,7 @@
 
         function showModal(weekNumber) {
             currentSelectedWeek = weekNumber;
+            if (window.ouiTrack) ouiTrack("recording", "week" + weekNumber);
             document.getElementById('modalWeekTitle').innerText = `კვირა ${weekNumber}`;
             
             // Update download button path dynamically based on chosen course and week number

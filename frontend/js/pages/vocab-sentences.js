@@ -243,6 +243,7 @@ Reply ONLY with JSON: {"sentences":["...","...","...","...","..."]}`;
     function open(cardEl, item, ctx) {
         if (!overlay) build();
         current = { cardEl, item, ctx };
+        if (window.ouiTrack) ouiTrack("sentences", strip(item.french));
         overlay.querySelector(".vs-word").textContent = strip(item.french);
         const card = overlay.querySelector(".vs-card");
         overlay.classList.add("vs-open");
@@ -294,6 +295,7 @@ Reply ONLY with JSON: {"sentences":["...","...","...","...","..."]}`;
     function cardClick(cardEl, item, ctx, ev) {
         if (!cardEl.classList.contains("flipped")) {
             cardEl.classList.add("flipped");                     // 1st click: Georgian meaning
+            if (window.ouiTrack) ouiTrack("card", strip(item.french));
             getSentences(item, ctx).catch(() => {});             // start writing the sentences already
             return;
         }

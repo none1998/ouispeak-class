@@ -1816,6 +1816,7 @@ Reply ONLY with the JSON object.`;
                     chat.lastInitiativeAt = chat.asked;
                 }
 
+                if (window.ouiTrack) ouiTrack("robot");
                 const ok = await askRobot('chat', meWrap, nudge, forced);
                 if (!ok && chat.awaitingStay) { chat.awaitingStay = false; chat.leaveOffered = false; }
                 if (ok && chat.saidBye) {

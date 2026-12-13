@@ -112,6 +112,16 @@ $("logoutBtn").addEventListener("click", async () => {
 });
 
 async function showApp() {
+    // 2-step verification: code from the authenticator app (js/admin-2fa.js)
+    if (window.Admin2FA) {
+        let ok = false;
+        try { ok = await Admin2FA.ensure(); } catch (err) { console.error(err); }
+        if (!ok) {
+            await _supabase.auth.signOut();
+            showLogin("2-step verification is required to open the admin page.");
+            return;
+        }
+    }
     try {
         await loadCourses();
     } catch (err) {

@@ -67,10 +67,15 @@
         const style = `left:${st.x}%;top:${st.y}%;--r:${st.r || 0}deg;--s:${st.s || 1}`;
         const inner = st.t === "photo"
             ? `<span class="jr-polaroid"><img src="${esc(st.v)}" alt="" draggable="false"></span>`
-            : stickerInner(st.v);
-        const kind = st.t === "photo" ? "photo" : String(st.v).startsWith("tape-") ? "tape" : "sticker";
+            : st.t === "draw"
+                ? `<span class="jr-drawing"><img src="${esc(st.v)}" alt="" draggable="false" style="width:${Number(st.w) || 30}cqw"></span>`
+                : stickerInner(st.v);
+        const kind = st.t === "photo" ? "photo" : st.t === "draw" ? "draw" : String(st.v).startsWith("tape-") ? "tape" : "sticker";
         return `<div class="jr-st jr-st-${kind}" data-id="${esc(st.id)}" style="${style}">${inner}</div>`;
     }
+    // little buttons on the selected item: × delete, ↘ drag = bigger/smaller (and turn)
+    const HANDLES = `<button type="button" class="jr-h jr-h-del" aria-label="Supprimer"><i class="fa-solid fa-xmark"></i></button>
+        <span class="jr-h jr-h-size" aria-label="Taille"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></span>`;
     const IDEES = [
         "Aujourd'hui, j'ai…", "Mon moment préféré de la journée, c'était…", "Demain, je voudrais…",
         "J'ai appris un nouveau mot :", "Je me sens… parce que…", "Ce matin, j'ai mangé…",
@@ -104,7 +109,10 @@
         // ---- stickers ----
         function drawStickers() {
             layer.innerHTML = data.stickers.map(stickerHtml).join("");
-            if (selected) { const el = layer.querySelector(`[data-id="${selected}"]`); if (el) el.classList.add("jr-selected"); else selected = null; }
+            if (selected) {
+                const el = layer.querySelector(`[data-id="${selected}"]`);
+                if (el) { el.classList.add("jr-selected"); el.insertAdjacentHTML("beforeend", HANDLES); } else selected = null;
+            }
             sheet.dispatchEvent(new CustomEvent("jr-select", { detail: selected }));
         }
         function addSticker(t, v) {
@@ -123,42 +131,66 @@
             drawStickers();
             onChange();
         }
+        // move / resize: works in "Écrire" and "Stickers" (not while drawing)
         let drag = null;
+        const SCALE_MIN = 0.2, SCALE_MAX = 4;
+        function select(id) { selected = id; drawStickers(); }
         layer.addEventListener("pointerdown", e => {
-            if (mode !== "stick") return;
+            if (mode === "draw") return;
             const el = e.target.closest(".jr-st");
-            if (!el) { selected = null; drawStickers(); return; }
-            selected = el.dataset.id;
-            // the touched sticker comes to the front
-            const st = data.stickers.find(s => s.id === selected);
-            data.stickers = data.stickers.filter(s => s !== st).concat(st);
-            drawStickers();
-            const rect = sheet.getBoundingClientRect();
-            drag = { st, rect, dx: e.clientX - (rect.left + st.x / 100 * rect.width), dy: e.clientY - (rect.top + st.y / 100 * rect.height), moved: false };
-            layer.setPointerCapture(e.pointerId);
+            if (!el) { if (selected) select(null); return; }
+            const st = data.stickers.find(s => s.id === el.dataset.id);
+            if (!st) return;
             e.preventDefault();
+            if (document.activeElement === ta) ta.blur();
+            if (e.target.closest(".jr-h-del")) { changeSelected(x => { x.deleted = true; selected = null; }); return; }
+            const rect = sheet.getBoundingClientRect();
+            const cx = rect.left + st.x / 100 * rect.width, cy = rect.top + st.y / 100 * rect.height;
+            if (e.target.closest(".jr-h-size")) {
+                // drag the corner: farther from the centre = bigger, around = turn
+                drag = { st, rect, kind: "size", cx, cy, d0: Math.hypot(e.clientX - cx, e.clientY - cy) || 1,
+                    a0: Math.atan2(e.clientY - cy, e.clientX - cx), s0: st.s || 1, r0: st.r || 0 };
+            } else {
+                if (selected !== st.id) {
+                    // the touched item comes to the front
+                    data.stickers = data.stickers.filter(s => s !== st).concat(st);
+                    select(st.id);
+                }
+                drag = { st, rect, kind: "move", dx: e.clientX - cx, dy: e.clientY - cy };
+            }
+            drag.moved = false;
+            layer.setPointerCapture(e.pointerId);
         });
         layer.addEventListener("pointermove", e => {
             if (!drag) return;
             const { st, rect } = drag;
-            st.x = Math.max(0, Math.min(100, (e.clientX - drag.dx - rect.left) / rect.width * 100));
-            st.y = Math.max(0, Math.min(100, (e.clientY - drag.dy - rect.top) / rect.height * 100));
             const el = layer.querySelector(`[data-id="${st.id}"]`);
-            if (el) { el.style.left = st.x + "%"; el.style.top = st.y + "%"; }
+            if (drag.kind === "size") {
+                const d = Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy);
+                const a = Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx);
+                st.s = Math.round(Math.max(SCALE_MIN, Math.min(SCALE_MAX, drag.s0 * d / drag.d0)) * 100) / 100;
+                st.r = Math.round(drag.r0 + (a - drag.a0) * 180 / Math.PI);
+                if (el) { el.style.setProperty("--s", st.s); el.style.setProperty("--r", st.r + "deg"); }
+            } else {
+                st.x = Math.max(0, Math.min(100, (e.clientX - drag.dx - rect.left) / rect.width * 100));
+                st.y = Math.max(0, Math.min(100, (e.clientY - drag.dy - rect.top) / rect.height * 100));
+                if (el) { el.style.left = st.x + "%"; el.style.top = st.y + "%"; }
+            }
             drag.moved = true;
         });
-        const endDrag = () => { if (drag) onChange(); drag = null; };
+        const endDrag = () => { if (drag && drag.moved) onChange(); drag = null; };
         layer.addEventListener("pointerup", endDrag);
         layer.addEventListener("pointercancel", endDrag);
+        // mouse wheel / trackpad on the selected item = bigger / smaller
+        layer.addEventListener("wheel", e => {
+            if (mode === "draw" || !selected || !e.target.closest(".jr-selected")) return;
+            e.preventDefault();
+            changeSelected(st => { st.s = Math.max(SCALE_MIN, Math.min(SCALE_MAX, (st.s || 1) * (e.deltaY < 0 ? 1.06 : 0.94))); });
+        }, { passive: false });
+        // clicking the text (empty paper) in "Écrire" = unselect
+        ta.addEventListener("pointerdown", () => { if (selected) select(null); });
 
         // ---- drawing ----
-        function loadDrawing() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if (!data.drawing) return;
-            const img = new Image();
-            img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            img.src = data.drawing;
-        }
         function canvasIsEmpty() {
             const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
             for (let i = 3; i < px.length; i += 16) if (px[i]) return false;
@@ -194,28 +226,62 @@
         canvas.addEventListener("pointerup", endStroke);
         canvas.addEventListener("pointercancel", endStroke);
 
+        // The finished drawing becomes ONE item (like a sticker) that can be moved and resized.
+        function commitDrawing() {
+            if (canvasIsEmpty()) { if (data.drawing) { data.drawing = null; onChange(); } return; }
+            const W = canvas.width, H = canvas.height;
+            const px = ctx.getImageData(0, 0, W, H).data;
+            let x0 = W, y0 = H, x1 = -1, y1 = -1;
+            for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+                if (px[(y * W + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+            }
+            if (x1 < 0) { ctx.clearRect(0, 0, W, H); data.drawing = null; onChange(); return; }
+            const pad = 6;
+            x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W, x1 + pad); y1 = Math.min(H, y1 + pad);
+            const cw = x1 - x0, ch = y1 - y0;
+            const out = document.createElement("canvas"); out.width = cw; out.height = ch;
+            out.getContext("2d").drawImage(canvas, x0, y0, cw, ch, 0, 0, cw, ch);
+            data.stickers.push({
+                id: Math.random().toString(36).slice(2, 9), t: "draw", v: out.toDataURL("image/png"),
+                w: Math.round(cw / W * 1000) / 10,                       // width in % of the page
+                x: Math.round((x0 + cw / 2) / W * 1000) / 10, y: Math.round((y0 + ch / 2) / H * 1000) / 10, r: 0, s: 1
+            });
+            ctx.clearRect(0, 0, W, H);
+            undo.length = 0;
+            data.drawing = null;
+            drawStickers();
+            onChange();
+        }
+
         // ---- text ----
         ta.addEventListener("input", () => { data.text = ta.value.slice(0, 20000); onChange(); });
 
         function setMode(m) {
+            if (mode === "draw" && m !== "draw") commitDrawing();
             mode = m;
             sheet.dataset.mode = m;
-            if (m !== "stick") { selected = null; drawStickers(); }
-            if (m === "write") setTimeout(() => ta.focus({ preventScroll: true }), 30);
+            if (m === "draw" && selected) { selected = null; drawStickers(); }
+            if (m === "write" && !selected) setTimeout(() => ta.focus({ preventScroll: true }), 30);
         }
         drawStickers();
-        loadDrawing();
+        // a page saved with the old "one big drawing": turn it into a movable item
+        if (data.drawing) {
+            const old = new Image();
+            old.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(old, 0, 0, canvas.width, canvas.height); if (mode !== "draw") commitDrawing(); };
+            old.src = data.drawing;
+        }
         setMode("write");
 
         return {
             setMode,
+            commitDrawing: () => { if (mode !== "draw") return; commitDrawing(); },
             setPen: q => Object.assign(pen, q),
             undo() { const img = undo.pop(); if (img) { ctx.putImageData(img, 0, 0); saveDrawing(); } },
             clearDrawing() { undo.push(ctx.getImageData(0, 0, canvas.width, canvas.height)); ctx.clearRect(0, 0, canvas.width, canvas.height); saveDrawing(); },
             addSticker,
             photoCount: () => data.stickers.filter(s => s.t === "photo").length,
             rotate: d => changeSelected(st => { st.r = ((st.r || 0) + d) % 360; }),
-            scale: f => changeSelected(st => { st.s = Math.max(0.4, Math.min(3, (st.s || 1) * f)); }),
+            scale: f => changeSelected(st => { st.s = Math.max(SCALE_MIN, Math.min(SCALE_MAX, (st.s || 1) * f)); }),
             removeSelected: () => changeSelected(st => { st.deleted = true; selected = null; }),
             insertText(t) {
                 const start = ta.selectionStart ?? ta.value.length;
@@ -432,6 +498,13 @@
                             const k = Math.max(iw / img.width, ih / img.height), sw = iw / k, sh = ih / k;
                             x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, -fw / 2 + pad, -fh / 2 + pad, iw, ih);
                         }
+                    } else if (st.t === "draw") {
+                        const img = await loadImg(v);
+                        if (img) {
+                            x.shadowColor = "transparent";
+                            const w = (Number(st.w) || 30) * u, h = w * img.height / img.width;
+                            x.drawImage(img, -w / 2, -h / 2, w, h);
+                        }
                     } else if (v.startsWith("tape-")) {
                         x.shadowBlur = 0.4 * u; x.shadowOffsetY = 0.4 * u; x.shadowColor = "rgba(0,0,0,0.12)";
                         drawTape(x, v, 26 * u, 6.4 * u, u);
@@ -481,13 +554,15 @@
         host.innerHTML = `
             <div class="jr-stage">
                 <div class="jr-topbar">
+                    <div class="jr-brand"><span class="jr-brand-ic"><i class="fa-solid fa-book-bookmark"></i></span><span><b>Mon journal</b><small>ჩემი დღიური</small></span></div>
                     <div class="jr-nav">
                         <button type="button" class="jr-turn jr-older" aria-label="Jour précédent"><i class="fa-solid fa-chevron-left"></i></button>
                         <select class="jr-jump" aria-label="Choisir un jour"></select>
                         <button type="button" class="jr-turn jr-newer" aria-label="Jour suivant"><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
-                    ${onClose ? '<button type="button" class="jr-close" aria-label="Fermer"><i class="fa-solid fa-xmark"></i></button>' : ""}
+                    ${onClose ? '<button type="button" class="jr-close" aria-label="Fermer"><i class="fa-solid fa-xmark"></i></button>' : '<span></span>'}
                 </div>
+                <div class="jr-body">
                 <div class="jr-book">
                     <div class="jr-ribbon" aria-hidden="true"></div>
                     <div class="jr-spread">
@@ -497,31 +572,34 @@
                     </div>
                 </div>
                 <div class="jr-tools" hidden>
-                    <div class="jr-tool-row">
-                        <div class="jr-tool-main">
-                            <button type="button" class="jr-tb" data-mode="write"><i class="fa-solid fa-pen"></i><span>Écrire</span></button>
-                            <button type="button" class="jr-tb" data-mode="draw"><i class="fa-solid fa-paintbrush"></i><span>Dessiner</span></button>
-                            <button type="button" class="jr-tb" data-mode="stick"><i class="fa-regular fa-face-smile"></i><span>Stickers</span></button>
-                            <button type="button" class="jr-tb" data-act="photo"><i class="fa-solid fa-camera-retro"></i><span>Photo</span></button>
-                        </div>
-                        <div class="jr-tool-dl">
-                            <button type="button" class="jr-tb jr-dl" data-act="pdf" title="PDF"><i class="fa-solid fa-download"></i><span>გადმოწერა</span></button>
-                        </div>
+                    <div class="jr-rail">
+                        <button type="button" class="jr-tb" data-mode="write" title="Écrire"><i class="fa-solid fa-pen"></i><span>Écrire</span></button>
+                        <button type="button" class="jr-tb" data-mode="draw" title="Dessiner"><i class="fa-solid fa-paintbrush"></i><span>Dessiner</span></button>
+                        <button type="button" class="jr-tb" data-mode="stick" title="Stickers"><i class="fa-regular fa-face-smile"></i><span>Stickers</span></button>
+                        <button type="button" class="jr-tb" data-act="photo" title="Photo"><i class="fa-solid fa-camera-retro"></i><span>Photo</span></button>
+                        <span class="jr-rail-sep"></span>
+                        <button type="button" class="jr-tb jr-dl" data-act="pdf" title="PDF"><i class="fa-solid fa-download"></i><span>გადმოწერა</span></button>
                     </div>
                     <div class="jr-sub jr-sub-draw" hidden>
-                        ${PEN_COLORS.map((c, i) => `<button type="button" class="jr-color${i ? "" : " jr-on"}" data-color="${c}" style="--c:${c}" aria-label="Couleur"></button>`).join("")}
-                        <span class="jr-sep"></span>
-                        <button type="button" class="jr-mini jr-on" data-tool="pen" aria-label="Stylo"><i class="fa-solid fa-pen-nib"></i></button>
-                        <button type="button" class="jr-mini" data-tool="marker" aria-label="Surligneur"><i class="fa-solid fa-highlighter"></i></button>
-                        <button type="button" class="jr-mini" data-tool="eraser" aria-label="Gomme"><i class="fa-solid fa-eraser"></i></button>
-                        <button type="button" class="jr-mini" data-size="3" aria-label="Fin">•</button>
-                        <button type="button" class="jr-mini jr-on" data-size="6" aria-label="Moyen">●</button>
-                        <button type="button" class="jr-mini" data-size="11" aria-label="Épais"><b>⬤</b></button>
-                        <span class="jr-sep"></span>
-                        <button type="button" class="jr-mini" data-act="undo" aria-label="Annuler"><i class="fa-solid fa-rotate-left"></i></button>
-                        <button type="button" class="jr-mini" data-act="clear" aria-label="Effacer le dessin"><i class="fa-regular fa-trash-can"></i></button>
+                        <div class="jr-sub-title">Dessiner</div>
+                        <div class="jr-sub-row">${PEN_COLORS.map((c, i) => `<button type="button" class="jr-color${i ? "" : " jr-on"}" data-color="${c}" style="--c:${c}" aria-label="Couleur"></button>`).join("")}</div>
+                        <div class="jr-sub-row">
+                            <button type="button" class="jr-mini jr-on" data-tool="pen" title="Stylo"><i class="fa-solid fa-pen-nib"></i></button>
+                            <button type="button" class="jr-mini" data-tool="marker" title="Surligneur"><i class="fa-solid fa-highlighter"></i></button>
+                            <button type="button" class="jr-mini" data-tool="eraser" title="Gomme"><i class="fa-solid fa-eraser"></i></button>
+                        </div>
+                        <div class="jr-sub-row">
+                            <button type="button" class="jr-mini" data-size="3" title="Fin"><span class="jr-dot" style="--d:5px"></span></button>
+                            <button type="button" class="jr-mini jr-on" data-size="6" title="Moyen"><span class="jr-dot" style="--d:9px"></span></button>
+                            <button type="button" class="jr-mini" data-size="11" title="Épais"><span class="jr-dot" style="--d:14px"></span></button>
+                        </div>
+                        <div class="jr-sub-row">
+                            <button type="button" class="jr-mini" data-act="undo" title="Annuler"><i class="fa-solid fa-rotate-left"></i></button>
+                            <button type="button" class="jr-mini jr-danger" data-act="clear" title="Effacer le dessin"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
                     </div>
                     <div class="jr-sub jr-sub-stick" hidden>
+                        <div class="jr-sub-title">Stickers</div>
                         <div class="jr-sets"></div>
                         <div class="jr-tray"></div>
                         <div class="jr-selbar" hidden>
@@ -533,6 +611,7 @@
                         </div>
                     </div>
                     <input type="file" accept="image/*" class="jr-file" hidden>
+                </div>
                 </div>
             </div>`;
         const $ = sel => host.querySelector(sel);
@@ -549,7 +628,10 @@
             if (current && current.date === date) editor.setSaveState("enregistrement…", "busy");
             try {
                 if (isEmptyPage(data)) await api("/api/journal/" + date, { method: "DELETE" });
-                else await api("/api/journal/" + date, { method: "PUT", body: JSON.stringify({ data: JSON.stringify(data) }) });
+                else {
+                    await api("/api/journal/" + date, { method: "PUT", body: JSON.stringify({ data: JSON.stringify(data) }) });
+                    if (window.ouiTrack) ouiTrack("journal", date);
+                }
                 if (current && current.date === date) editor.setSaveState("enregistré ✓", "ok");
             } catch (e) {
                 console.warn("Journal page not saved:", e);
@@ -607,7 +689,12 @@
         tools.addEventListener("click", e => {
             const b = e.target.closest("button");
             if (!b || !editor) return;
-            if (b.dataset.mode) return setToolMode(b.dataset.mode);
+            if (b.dataset.mode) {
+                // clicking the tool that is already chosen: hide / show its options panel (the tool stays chosen)
+                const panel = b.dataset.mode === "draw" ? $(".jr-sub-draw") : b.dataset.mode === "stick" ? $(".jr-sub-stick") : null;
+                if (panel && b.classList.contains("jr-on")) { panel.hidden = !panel.hidden; return; }
+                return setToolMode(b.dataset.mode);
+            }
             if (b.dataset.color) {
                 host.querySelectorAll(".jr-color").forEach(x => x.classList.toggle("jr-on", x === b));
                 host.querySelectorAll("[data-tool]").forEach(x => x.classList.toggle("jr-on", x.dataset.tool === "pen"));

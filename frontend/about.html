@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OuiSpeak - ზოგადი ინფორმაცია</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/scores.css">
+    <link rel="stylesheet" href="css/legal.css">
+    <link rel="stylesheet" href="css/nav.css">
+    <script>
+        // a student who is already logged in sees the page straight away (no white flash while we check)
+        try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) document.documentElement.classList.add("has-session"); } catch (e) {}
+    </script>
+</head>
+<body>
+    <div class="premium-container-box">
+        <header>
+            <div class="header-container">
+                <a href="index.html" class="brand-wrapper">
+                    <img src="images/logo.png" alt="OuiSpeak" class="brand-logo">
+                </a>
+                <nav>
+                    <ul class="nav-links site-nav">
+                        <li><a href="index.html" class="sn-top">კურსები</a></li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu1">სამუშაო <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu1" role="menu">
+                                <a role="menuitem" href="exercice.html" id="exercisesNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-pen-to-square"></i></span><span class="sn-label">დავალებები</span></a>
+                                <a role="menuitem" href="vocab.html" id="vocabNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-spell-check"></i></span><span class="sn-label">ლექსიკა</span></a>
+                                <a role="menuitem" href="games.html" class=""><span class="sn-ic"><i class="fa-solid fa-gamepad"></i></span><span class="sn-label">თამაშები</span></a>
+                                <a role="menuitem" href="recordings.html" id="recordingsNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-circle-play"></i></span><span class="sn-label">ჩანაწერები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu2">ჩემი პროგრესი <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu2" role="menu">
+                                <a role="menuitem" href="scores.html" id="scoresNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-star"></i></span><span class="sn-label">ქულები</span><span class="header-student-score" id="headerStudentScoreBox"><span id="headerStudentScore">0</span>/100</span></a>
+                                <a role="menuitem" href="progress.html" class=""><span class="sn-ic"><i class="fa-solid fa-medal"></i></span><span class="sn-label">ჩემი მიღწევები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu3">გადახდა <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu3" role="menu">
+                                <a role="menuitem" href="payment.html" class=""><span class="sn-ic"><i class="fa-solid fa-credit-card"></i></span><span class="sn-label">მიმდინარე გადასახადი</span></a>
+                                <a role="menuitem" href="payment-history.html" class=""><span class="sn-ic"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="sn-label">გადახდების ისტორია</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top active" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu4">ჩვენ შესახებ <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu4" role="menu">
+                                <a role="menuitem" href="about.html" class="active"><span class="sn-ic"><i class="fa-solid fa-school"></i></span><span class="sn-label">ზოგადი ინფორმაცია</span></a>
+                                <a role="menuitem" href="contact.html" class=""><span class="sn-ic"><i class="fa-solid fa-envelope"></i></span><span class="sn-label">კონტაქტი</span></a>
+                            </div>
+                        </li>
+                    </ul>
+                    <span id="headerStudentName" hidden></span>
+                    <button class="logout-btn" id="logoutBtn" data-auto onclick="handleLogout()">გამოსვლა</button>
+                </nav>
+            </div>
+        </header>
+
+        <section class="intro-section">
+            <h1>ზოგადი ინფორმაცია</h1>
+        </section>
+
+        <main class="legal">
+            <div class="legal-card">
+                <p class="lead"><b>OuiSpeak</b> — ფრანგული ენის ონლაინ სკოლა ქართულენოვანი სტუდენტებისთვის. ჩვენი მიზანია, ფრანგული ისწავლო ცოცხლად, სიამოვნებით და ისე, რომ <b>რეალურად ალაპარაკდე</b>.</p>
+
+                <div class="about-grid">
+                    <div class="about-item"><span class="contact-ic"><i class="fa-solid fa-video"></i></span><div><b>ცოცხალი გაკვეთილები</b><p>მცირე ჯგუფებში, ონლაინ — ბევრი ლაპარაკით და პრაქტიკით.</p></div></div>
+                    <div class="about-item"><span class="contact-ic"><i class="fa-solid fa-circle-play"></i></span><div><b>გაკვეთილების ჩანაწერები</b><p>გამოტოვე გაკვეთილი? ნახე ჩანაწერი ნებისმიერ დროს.</p></div></div>
+                    <div class="about-item"><span class="contact-ic"><i class="fa-solid fa-pen-to-square"></i></span><div><b>დავალებები უკუკავშირით</b><p>ყოველკვირეული სავარჯიშოები და დეტალური შესწორება ქართულად.</p></div></div>
+                    <div class="about-item"><span class="contact-ic"><i class="fa-solid fa-spell-check"></i></span><div><b>ლექსიკა და თამაშები</b><p>ფლეშქარდები, მაგალითის წინადადებები და თამაში რობოს წინააღმდეგ.</p></div></div>
+                    <div class="about-item"><span class="contact-ic"><i class="fa-solid fa-robot"></i></span><div><b>რობოტი OuiBot</b><p>ივარჯიშე ფრანგულ საუბარში წერილობით ან ხმით, ნებისმიერ დროს.</p></div></div>
+                    <div class="about-item"><span class="contact-ic"><i class="fa-solid fa-book-bookmark"></i></span><div><b>Mon journal</b><p>შენი პირადი დღიური ფრანგულად — სტიკერებით, ნახატებით და ფოტოებით.</p></div></div>
+                </div>
+
+                <h2>კურსები</h2>
+                <p>გთავაზობთ კურსებს <b>A1</b>, <b>A2</b> და <b>B1</b> დონეებზე (ევროპული ენობრივი ჩარჩოს მიხედვით). კურსები ორიენტირებულია სასაუბრო ენაზე და, სურვილის შემთხვევაში, <b>DELF</b>-ის გამოცდისთვის მომზადებაზე.</p>
+
+                <h2>როგორ მიმდინარეობს სწავლა</h2>
+                <ol class="about-steps">
+                    <li><b>გაკვეთილი</b> — ყოველ კვირას ცოცხალი გაკვეთილები ჯგუფთან ერთად.</li>
+                    <li><b>გამეორება</b> — ჩანაწერები, ლექსიკა და მაგალითები პლატფორმაზე.</li>
+                    <li><b>დავალება</b> — სავარჯიშოები, წერა და ლაპარაკი, მყისიერი შესწორებით.</li>
+                    <li><b>პროგრესი</b> — ქულები, ბეჯები და 🔥 სერიები „ჩემს პროგრესში“.</li>
+                </ol>
+
+                <h2>ჩვენი მიდგომა</h2>
+                <ul>
+                    <li><b>ლაპარაკი პირველ რიგში</b> — ენა ისწავლება მაშინ, როცა მას იყენებ.</li>
+                    <li><b>შეცდომის არ გეშინოდეს</b> — შეცდომები სწავლის ნაწილია.</li>
+                    <li><b>ინდივიდუალური ყურადღება</b> — მცირე ჯგუფები და პირადი უკუკავშირი.</li>
+                    <li><b>ყველაფერი ერთ ადგილას</b> — გაკვეთილები, მასალები, დავალებები და გადახდა ერთ პლატფორმაზე.</li>
+                </ul>
+
+                <h2>კითხვები გაქვს?</h2>
+                <p>სიამოვნებით გიპასუხებთ — ეწვიე გვერდს <a href="contact.html">კონტაქტი</a>. <i>À bientôt !</i></p>
+            </div>
+        </main>
+
+        <footer>
+            <div class="footer-copyright">&copy; 2026 OuiSpeak. ყველა უფლება დაცულია.</div>
+            <ul class="footer-links">
+                <li><a href="contact.html">კონტაქტი</a></li>
+                <li><a href="terms.html">წესები და პირობები</a></li>
+                <li><a href="policy.html">კონფიდენციალურობის პოლიტიკა</a></li>
+                <li><a href="code.html">აკადემიური კეთილსინდისიერების კოდექსი</a></li>
+            </ul>
+        </footer>
+    </div>
+    <script src="js/nav.js"></script>
+</body>
+</html>

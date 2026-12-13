@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OuiSpeak - აკადემიური კეთილსინდისიერების კოდექსი</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/scores.css">
+    <link rel="stylesheet" href="css/legal.css">
+    <link rel="stylesheet" href="css/nav.css">
+    <script>
+        // a student who is already logged in sees the page straight away (no white flash while we check)
+        try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) document.documentElement.classList.add("has-session"); } catch (e) {}
+    </script>
+</head>
+<body>
+    <div class="premium-container-box">
+        <header>
+            <div class="header-container">
+                <a href="index.html" class="brand-wrapper">
+                    <img src="images/logo.png" alt="OuiSpeak" class="brand-logo">
+                </a>
+                <nav>
+                    <ul class="nav-links site-nav">
+                        <li><a href="index.html" class="sn-top">კურსები</a></li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu1">სამუშაო <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu1" role="menu">
+                                <a role="menuitem" href="exercice.html" id="exercisesNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-pen-to-square"></i></span><span class="sn-label">დავალებები</span></a>
+                                <a role="menuitem" href="vocab.html" id="vocabNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-spell-check"></i></span><span class="sn-label">ლექსიკა</span></a>
+                                <a role="menuitem" href="games.html" class=""><span class="sn-ic"><i class="fa-solid fa-gamepad"></i></span><span class="sn-label">თამაშები</span></a>
+                                <a role="menuitem" href="recordings.html" id="recordingsNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-circle-play"></i></span><span class="sn-label">ჩანაწერები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu2">ჩემი პროგრესი <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu2" role="menu">
+                                <a role="menuitem" href="scores.html" id="scoresNavLink" class=""><span class="sn-ic"><i class="fa-solid fa-star"></i></span><span class="sn-label">ქულები</span><span class="header-student-score" id="headerStudentScoreBox"><span id="headerStudentScore">0</span>/100</span></a>
+                                <a role="menuitem" href="progress.html" class=""><span class="sn-ic"><i class="fa-solid fa-medal"></i></span><span class="sn-label">ჩემი მიღწევები</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu3">გადახდა <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu3" role="menu">
+                                <a role="menuitem" href="payment.html" class=""><span class="sn-ic"><i class="fa-solid fa-credit-card"></i></span><span class="sn-label">მიმდინარე გადასახადი</span></a>
+                                <a role="menuitem" href="payment-history.html" class=""><span class="sn-ic"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="sn-label">გადახდების ისტორია</span></a>
+                            </div>
+                        </li>
+                        <li class="sn-dd">
+                            <button type="button" class="sn-top" aria-haspopup="true" aria-expanded="false" aria-controls="snMenu4">ჩვენ შესახებ <i class="fa-solid fa-chevron-down sn-chev"></i></button>
+                            <div class="sn-menu" id="snMenu4" role="menu">
+                                <a role="menuitem" href="about.html" class=""><span class="sn-ic"><i class="fa-solid fa-school"></i></span><span class="sn-label">ზოგადი ინფორმაცია</span></a>
+                                <a role="menuitem" href="contact.html" class=""><span class="sn-ic"><i class="fa-solid fa-envelope"></i></span><span class="sn-label">კონტაქტი</span></a>
+                            </div>
+                        </li>
+                    </ul>
+                    <span id="headerStudentName" hidden></span>
+                    <button class="logout-btn" id="logoutBtn" data-auto onclick="handleLogout()">გამოსვლა</button>
+                </nav>
+            </div>
+        </header>
+
+        <section class="intro-section">
+            <h1>აკადემიური კეთილსინდისიერების კოდექსი</h1>
+        </section>
+
+        <main class="legal">
+            <div class="legal-card">
+                <p class="lead">OuiSpeak-ში ვსწავლობთ ფრანგულს გულწრფელად და პატიოსნად. ეს კოდექსი განსაზღვრავს, რას ველით თითოეული სტუდენტისგან — რადგან ენა მხოლოდ საკუთარი შრომით ისწავლება.</p>
+
+                <h2>1. ძირითადი პრინციპი</h2>
+                <p>ყველა დავალება, სავარჯიშო, წერითი ნამუშევარი და ხმოვანი ჩანაწერი უნდა იყოს <b>შენი საკუთარი ნამუშევარი</b>. შეცდომები ნორმალურია — სწორედ მათით ვსწავლობთ. მნიშვნელოვანია, რომ მასწავლებელმა დაინახოს შენი ნამდვილი დონე და დაგეხმაროს.</p>
+
+                <h2>2. რა არის დაუშვებელი</h2>
+                <ul>
+                    <li><b>გადაწერა</b> — სხვა სტუდენტის პასუხების ან ნამუშევრის გადაწერა ან საკუთარის სხვისთვის მიცემა;</li>
+                    <li><b>AI-ით დავალების შესრულება</b> — ChatGPT-ის, Gemini-ს, მთარგმნელების (Google Translate, DeepL) ან სხვა პროგრამების გამოყენება, რათა მათ დაწერონ ან თარგმნონ შენი დავალება შენ ნაცვლად;</li>
+                    <li><b>სხვისი დახმარებით შესრულება</b> — როცა დავალებას სხვა ადამიანი აკეთებს შენ მაგივრად;</li>
+                    <li><b>ინტერნეტიდან ტექსტის კოპირება</b> და საკუთარ ნამუშევრად წარდგენა;</li>
+                    <li><b>ჩანაწერებში თაღლითობა</b> — სხვისი ხმის ან ხელოვნური (AI) ხმის გამოყენება speaking-ის დავალებაში;</li>
+                    <li><b>ტესტის ან გამოცდის დროს</b> დაუშვებელი მასალების გამოყენება ან სხვასთან დაკავშირება.</li>
+                </ul>
+
+                <h2>3. რა არის დაშვებული</h2>
+                <ul>
+                    <li>ლექსიკონის გამოყენება ცალკეული სიტყვების მოსაძებნად;</li>
+                    <li>კურსის მასალების, ჩანაწერების და გრამატიკის ცხრილების გადახედვა;</li>
+                    <li>პლატფორმის ჩაშენებული ინსტრუმენტები — რობოტი OuiBot, ფლეშქარდები, თამაშები და ავტომატური შესწორება — ისინი შექმნილია სწავლაში დასახმარებლად;</li>
+                    <li>მეგობართან ერთად სწავლა და მეცადინეობა — თუ საბოლოო დავალებას თითოეული საკუთარ თავს წერს;</li>
+                    <li>მასწავლებლისთვის კითხვის დასმა — ყოველთვის მისასალმებელია!</li>
+                </ul>
+                <p>თუ არ ხარ დარწმუნებული, დაშვებულია თუ არა რაიმე, <b>ჯერ ჰკითხე მასწავლებელს</b>.</p>
+
+                <h2>4. კურსის მასალები და პირადი სივრცე</h2>
+                <ul>
+                    <li>გაკვეთილების ჩანაწერები, PDF-ები და სავარჯიშოები განკუთვნილია მხოლოდ შენი სწავლისთვის. მათი გაზიარება, გავრცელება ან გაყიდვა აკრძალულია.</li>
+                    <li>არ გადაიღო და არ გაავრცელო ონლაინ გაკვეთილები ან სხვა სტუდენტების გამოსახულება და ხმა მათი თანხმობის გარეშე.</li>
+                    <li>შენი ანგარიში პირადია — არ გადასცე შესასვლელი მონაცემები სხვას.</li>
+                </ul>
+
+                <h2>5. ურთიერთპატივისცემა</h2>
+                <p>გაკვეთილებზე და ჯგუფურ ჩატებში ვიცავთ თავაზიან და მეგობრულ ტონს. დაუშვებელია შეურაცხყოფა, დაცინვა ან ნებისმიერი სახის დისკრიმინაცია.</p>
+
+                <h2>6. დარღვევის შემთხვევაში</h2>
+                <p>დარღვევის სიმძიმის მიხედვით:</p>
+                <ul>
+                    <li><b>პირველად:</b> საუბარი მასწავლებელთან და დავალების ხელახლა შესრულება;</li>
+                    <li><b>განმეორებით:</b> დავალება ფასდება 0 ქულით;</li>
+                    <li><b>სერიოზული ან მრავალჯერადი დარღვევა:</b> პლატფორმაზე წვდომის დროებითი შეზღუდვა ან კურსიდან გარიცხვა.</li>
+                </ul>
+
+                <h2>7. ჩვენი დაპირება</h2>
+                <p>მასწავლებელი შეაფასებს შენს ნამუშევარს ობიექტურად, დაგეხმარება შეცდომების გაგებაში და პატივს სცემს შენს პირად მონაცემებს. ერთად ვქმნით გარემოს, სადაც შეცდომის არ გეშინია — <i>c'est comme ça qu'on apprend !</i></p>
+
+                <p class="updated">ბოლო განახლება: 12 დეკემბერი 2026</p>
+            </div>
+        </main>
+
+        <footer>
+            <div class="footer-copyright">&copy; 2026 OuiSpeak. ყველა უფლება დაცულია.</div>
+            <ul class="footer-links">
+                <li><a href="contact.html">კონტაქტი</a></li>
+                <li><a href="terms.html">წესები და პირობები</a></li>
+                <li><a href="policy.html">კონფიდენციალურობის პოლიტიკა</a></li>
+                <li><a href="code.html">აკადემიური კეთილსინდისიერების კოდექსი</a></li>
+            </ul>
+        </footer>
+    </div>
+    <script src="js/nav.js"></script>
+</body>
+</html>

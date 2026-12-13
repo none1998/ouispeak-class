@@ -1,0 +1,46 @@
+/* payments-admin.html — uses the admin page look (css/admin.css) */
+.pa-body { background: var(--bg); margin: 0; font-family: 'Inter', 'Noto Sans Georgian', system-ui, sans-serif; color: var(--ink); }
+.pa-wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+.pa-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.pa-head h1 { margin: 0.2rem 0 0; font-size: 1.8rem; }
+.pa-back { color: var(--blue); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+.pa-month { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.pa-month input, .pa-tools input[type="search"] {
+    font: inherit; padding: 0.5rem 0.7rem; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+}
+.pa-msg, .pa-bank { padding: 0.9rem 1.1rem; border-radius: 14px; margin-bottom: 1rem; background: #fff; }
+.pa-msg a { color: var(--blue); font-weight: 600; }
+.pa-bank.is-on { background: #ecfdf3; color: #14532d; }
+.pa-bank.is-off { background: #fff7ed; color: #7c2d12; }
+.pa-bank code { background: rgba(0, 0, 0, 0.06); padding: 1px 6px; border-radius: 6px; }
+
+.pa-card { background: #fff; border-radius: 18px; padding: 1.3rem 1.4rem; margin-bottom: 1.25rem; box-shadow: 0 14px 30px -26px rgba(8, 44, 85, 0.6); }
+.pa-card h2 { margin: 0 0 0.3rem; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+.pa-card h2 i { color: var(--blue); }
+.pa-list-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.pa-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pa-check { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+
+.pa-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+.pa-table th { text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); }
+.pa-table td { padding: 0.65rem 0.6rem; border-bottom: 1px solid #eef2f7; vertical-align: middle; }
+.pa-table tr:last-child td { border-bottom: none; }
+.pa-id, .pa-note { display: block; color: var(--muted); font-size: 0.78rem; }
+.pa-inactive { opacity: 0.55; }
+.pa-actions { text-align: right; white-space: nowrap; }
+.pa-price-input { display: inline-flex; align-items: center; gap: 6px; }
+.pa-price-input input { width: 110px; font: inherit; padding: 0.45rem 0.6rem; border-radius: 10px; border: 1px solid var(--line); }
+.pill.pa-paid { background: #ecfdf3; color: #15803d; }
+.pill.pa-due { background: #fff7ed; color: #c2410c; }
+.pill.pa-twice { background: #fef2f2; color: #b91c1c; margin-left: 4px; }
+
+.pa-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 0.9rem; }
+.pa-stats div { background: #f1f6fc; border-radius: 14px; padding: 0.7rem 1rem; min-width: 130px; }
+.pa-stats b { display: block; font-size: 1.3rem; color: #082c55; }
+.pa-stats span { font-size: 0.8rem; color: var(--muted); }
+.pa-stats .is-due b { color: #c2410c; }
+.pa-price-cell { white-space: nowrap; }
+.pa-price-cell .icon-btn { margin-left: 4px; vertical-align: middle; }
+.pill.pa-personal { background: #eef4ff; color: #0055a5; }
+.pa-old { display: block; color: var(--muted); font-size: 0.78rem; white-space: normal; }
+.pill.pa-free { background: #ecfdf3; color: #15803d; }

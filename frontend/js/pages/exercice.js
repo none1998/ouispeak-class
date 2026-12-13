@@ -150,6 +150,7 @@
 
                 // Standard workflow for active profiles
                 document.getElementById('authSection').style.display = 'none';
+                { const pl = document.getElementById('pageLoading'); if (pl) pl.remove(); }
                 document.getElementById('protectedContent').style.display = 'block';
                 document.getElementById('logoutBtn').style.display = 'block';
                 
@@ -159,10 +160,11 @@
                     studentCourse = studentData.course;
                     await loadCourseContent("exercises");
                     document.getElementById('studentIdInput').value = session.user.id;
-                    loadSubjects();
+                    if (typeof loadSubjects === "function") loadSubjects();   // (old name, may not exist)
                 }
             } else {
                 document.getElementById('authSection').style.display = 'block';
+                { const pl = document.getElementById('pageLoading'); if (pl) pl.remove(); }
                 document.getElementById('protectedContent').style.display = 'none';
                 document.getElementById('logoutBtn').style.display = 'none';
             }
@@ -269,6 +271,13 @@
 
         function loadExerciseBlock(blockNumber) {
             saveCurrentBlockAnswersToCache();
+            // ჩემი პროგრესი: the block the student is leaving counts if it has answers
+            try {
+                const subj = document.getElementById('subjectSelect').value;
+                const prefix = `${subj}_block_${currentActiveBlock}_`;
+                const worked = Object.keys(userAnswersCache).some(k => k.startsWith(prefix) && String(userAnswersCache[k] || "").trim());
+                if (worked && window.ouiTrack) ouiTrack("exercise", `${studentCourse}|${prefix}`);
+            } catch (e) { /* never block the page */ }
             currentActiveBlock = blockNumber;
             if (typeof aiScheduleBackgroundCheck === "function") aiScheduleBackgroundCheck();
             const items = document.querySelectorAll('.sidebar-item');
@@ -1509,7 +1518,11 @@ Reply ONLY with JSON in this exact shape:
         });
 
 
-        checkUserSession();
+        checkUserSession().catch(err => {             // never stay on the loader: show the login form
+            console.error(err);
+            const pl = document.getElementById('pageLoading'); if (pl) pl.remove();
+            if (document.getElementById('protectedContent').style.display !== 'block') document.getElementById('authSection').style.display = 'block';
+        });
          _supabase.auth.getSession().then(({ data }) => {
         if (data && data.session && data.session.user) {
             loadHeaderScore(data.session.user.email);
@@ -2220,6 +2233,7 @@ Reply ONLY with JSON in this exact shape:
         }
 
         function delfBuildCardHtml(d, res) {
+            if (window.ouiTrack) ouiTrack("delf", `${d.kind}|${d.exam25}|${(d.criteria || []).map(c => c.points).join(",")}`);
             const bands = DELF_BANDS(d.level);
             const isWriting = d.kind === "writing";
             const maxOf = (c) => c.max ?? c.values[c.values.length - 1];

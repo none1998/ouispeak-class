@@ -1,0 +1,209 @@
+// ============================================================
+// payments-admin.html — admin only
+// • monthly price of each course
+// • who paid which month (online card payments + payments you mark by hand)
+// Needs: config.js, api.js. Log in on admin.html first (same account).
+// ============================================================
+const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = (id) => document.getElementById(id);
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const pa = { month: null, rows: [], prices: [] };
+
+function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function money(n) { return n == null ? "—" : (Math.round(Number(n) * 100) / 100).toLocaleString("en-US") + " €"; }
+function monthLabel(key) { const [y, m] = key.split("-").map(Number); return `${MONTHS[m - 1]} ${y}`; }
+function shortDate(iso) { return iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : ""; }
+function toast(message, isError = false) {
+    const t = $("toast");
+    t.textContent = message;
+    t.className = "toast show" + (isError ? " error" : "");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => (t.className = "toast" + (isError ? " error" : "")), 3500);
+}
+function showMsg(html) { const m = $("paMsg"); m.innerHTML = html; m.hidden = false; }
+
+// this month in Georgia (UTC+4)
+function georgiaMonth() {
+    const d = new Date(Date.now() + 4 * 3600 * 1000);
+    return d.toISOString().slice(0, 7);
+}
+
+async function start() {
+    const { data } = await _supabase.auth.getSession();
+    if (!data.session) {
+        showMsg('<i class="fa-solid fa-lock"></i> Please <a href="admin.html">sign in on the admin page</a> first, then come back here.');
+        return;
+    }
+    // 2-step verification (js/admin-2fa.js)
+    if (window.Admin2FA && !(await Admin2FA.ensure().catch(() => false))) {
+        await _supabase.auth.signOut();
+        showMsg('<i class="fa-solid fa-shield-halved"></i> 2-step verification is required. <a href="admin.html">Sign in again</a>.');
+        return;
+    }
+    pa.month = new URLSearchParams(location.search).get("month") || georgiaMonth();
+    $("paMonth").value = pa.month;
+    try {
+        await Promise.all([loadPrices(), loadMonth()]);
+        $("paPricesCard").hidden = false;
+        $("paListCard").hidden = false;
+    } catch (e) {
+        console.error(e);
+        showMsg(/403|forbidden/i.test(e.message)
+            ? '<i class="fa-solid fa-ban"></i> This account is not an admin.'
+            : '<i class="fa-solid fa-triangle-exclamation"></i> Could not load payments. Did you run <b>sql/14_payments.sql</b> in Supabase and deploy the API?');
+    }
+}
+
+// ---------- prices ----------
+async function loadPrices() {
+    const res = await api("/api/admin/payments/prices");
+    pa.prices = res.courses || [];
+    const bank = $("paBank");
+    bank.hidden = false;
+    bank.className = "pa-bank " + (res.configured ? "is-on" : "is-off");
+    bank.innerHTML = res.configured
+        ? '<i class="fa-solid fa-circle-check"></i> Bank of Georgia is connected: students can pay online.'
+        : '<i class="fa-solid fa-plug-circle-xmark"></i> Online payment is <b>OFF</b> — add <code>Bog__ClientId</code> and <code>Bog__ClientSecret</code> in Render → Environment when the bank gives them to you. Until then students see “ონლაინ გადახდა მალე ჩაირთვება”.';
+    renderPrices();
+}
+
+function renderPrices() {
+    $("paPrices").innerHTML = `
+        <thead><tr><th>Course</th><th>Active students</th><th>Price / month</th><th></th></tr></thead>
+        <tbody>${pa.prices.map((c, i) => `
+            <tr>
+                <td><b>${esc(c.course)}</b></td>
+                <td>${c.students}</td>
+                <td><div class="pa-price-input"><input type="number" min="0" step="0.5" inputmode="decimal" data-i="${i}" value="${c.price ?? ""}" placeholder="—"><span>€</span></div></td>
+                <td><button class="btn btn-outline pa-save" data-i="${i}"><i class="fa-solid fa-floppy-disk"></i> Save</button></td>
+            </tr>`).join("")}</tbody>`;
+    $("paPrices").querySelectorAll(".pa-save").forEach(b => b.onclick = () => savePrice(+b.dataset.i));
+    $("paPrices").querySelectorAll("input").forEach(inp => inp.onkeydown = e => { if (e.key === "Enter") savePrice(+inp.dataset.i); });
+}
+
+async function savePrice(i) {
+    const c = pa.prices[i];
+    const raw = $("paPrices").querySelector(`input[data-i="${i}"]`).value.trim().replace(",", ".");
+    const price = raw === "" ? null : Number(raw);
+    if (price != null && (!isFinite(price) || price < 0)) return toast("Write a number, e.g. 150", true);
+    try {
+        await api("/api/admin/payments/prices", { method: "PUT", body: JSON.stringify({ course: c.course, price: price || null }) });
+        c.price = price || null;
+        toast(price ? `Saved: ${c.course} = ${price} € / month` : `Price removed for ${c.course}`);
+        await loadMonth();
+    } catch (e) { toast(e.message, true); }
+}
+
+// ---------- who paid ----------
+async function loadMonth() {
+    const res = await api("/api/admin/payments?month=" + encodeURIComponent(pa.month));
+    pa.rows = res.rows || [];
+    renderList();
+}
+
+function renderList() {
+    $("paListTitle").textContent = "Who paid — " + monthLabel(pa.month);
+    const q = $("paSearch").value.trim().toLowerCase();
+    const showInactive = $("paShowInactive").checked;
+    const rows = pa.rows.filter(r => (showInactive || r.active) && (!q || (r.name + " " + r.course + " " + r.studentId).toLowerCase().includes(q)));
+
+    const isFree = r => r.personalPrice != null && Number(r.personalPrice) === 0;
+    const active = pa.rows.filter(r => r.active);
+    const paid = active.filter(r => r.paymentId);
+    const due = active.filter(r => !r.paymentId && !isFree(r));
+    const total = pa.rows.filter(r => r.paymentId).reduce((s, r) => s + Number(r.paidAmount || 0), 0);
+    $("paStats").innerHTML = `
+        <div><b>${paid.length}</b><span>paid</span></div>
+        <div class="is-due"><b>${due.length}</b><span>not paid yet</span></div>
+        <div><b>${money(total)}</b><span>received this month</span></div>`;
+
+    $("paList").innerHTML = `
+        <thead><tr><th>Student</th><th>Course</th><th>Price</th><th>Status</th><th></th></tr></thead>
+        <tbody>${rows.map(r => {
+            const i = pa.rows.indexOf(r);
+            const status = r.paymentId
+                ? `<span class="pill pa-paid"><i class="fa-solid fa-check"></i> ${money(r.paidAmount)} · ${shortDate(r.paidAt)} · ${r.method === "manual" ? "by hand" : "card"}</span>
+                   ${r.paidCount > 1 ? `<span class="pill pa-twice" title="Paid more than once: refund the extra payment in Business Internet Bank">paid ${r.paidCount}×</span>` : ""}
+                   ${r.note ? `<small class="pa-note">${esc(r.note)}</small>` : ""}`
+                : isFree(r) ? `<span class="pill pa-free"><i class="fa-solid fa-gift"></i> free</span>`
+                : `<span class="pill pa-due">not paid</span>`;
+            const action = (isFree(r) && !r.paymentId) ? "" : r.paymentId
+                ? (r.method === "manual" ? `<button class="icon-btn danger pa-undo" data-i="${i}" title="Remove this payment (marked by hand)"><i class="fa-solid fa-trash"></i></button>` : "")
+                : `<button class="btn btn-ghost pa-mark" data-i="${i}"><i class="fa-solid fa-hand-holding-dollar"></i> Mark paid</button>`;
+            return `<tr class="${r.active ? "" : "pa-inactive"}">
+                <td><b>${esc(r.name || "—")}</b><small class="pa-id">ID ${esc(r.studentId)}${r.active ? "" : " · inactive"}</small></td>
+                <td>${esc(r.course || "—")}</td>
+                <td class="pa-price-cell">
+                    ${isFree(r)
+                        ? `<b>0 €</b> <span class="pill pa-free">free</span>${r.priceNote ? `<small class="pa-old">${esc(r.priceNote)}</small>` : ""}`
+                        : r.personalPrice != null
+                        ? `<b>${money(r.personalPrice)}</b> <span class="pill pa-personal" title="Personal price (discount)${r.priceNote ? ": " + esc(r.priceNote) : ""}">personal</span>
+                           ${r.coursePrice != null ? `<small class="pa-old"><s>${money(r.coursePrice)}</s>${r.priceNote ? " · " + esc(r.priceNote) : ""}</small>` : (r.priceNote ? `<small class="pa-old">${esc(r.priceNote)}</small>` : "")}`
+                        : money(r.price)}
+                    <button class="icon-btn pa-setprice" data-i="${i}" title="Personal price (discount) for this student"><i class="fa-solid fa-pen"></i></button>
+                </td>
+                <td>${status}</td>
+                <td class="pa-actions">${action}</td>
+            </tr>`;
+        }).join("") || `<tr><td colspan="5" class="muted">No students.</td></tr>`}</tbody>`;
+    $("paList").querySelectorAll(".pa-mark").forEach(b => b.onclick = () => markPaid(pa.rows[+b.dataset.i]));
+    $("paList").querySelectorAll(".pa-undo").forEach(b => b.onclick = () => undoManual(pa.rows[+b.dataset.i]));
+    $("paList").querySelectorAll(".pa-setprice").forEach(b => b.onclick = () => setStudentPrice(pa.rows[+b.dataset.i]));
+}
+
+// Personal monthly price for one student (discount). Empty = normal course price.
+async function setStudentPrice(r) {
+    const normal = r.coursePrice != null ? `Normal price of ${r.course}: ${money(r.coursePrice)}.\n` : "";
+    const raw = prompt(`${r.name}\n${normal}Personal price per month (€) — 0 = FREE, leave EMPTY to use the normal price:`, r.personalPrice ?? "");
+    if (raw == null) return;
+    const txt = String(raw).trim().replace(",", ".");
+    const price = txt === "" ? null : Number(txt);
+    if (price != null && (!isFinite(price) || price < 0)) return toast("Write a number, e.g. 90 — 0 = free (or leave empty)", true);
+    let note = "";
+    if (price != null) {
+        note = prompt("Reason (optional, only you see it) — e.g. sisters, scholarship:", r.priceNote || "");
+        if (note === null) return;
+    }
+    try {
+        await api("/api/admin/payments/student-price", { method: "PUT", body: JSON.stringify({ studentId: r.studentId, price, note }) });
+        toast(price == null ? `${r.name}: back to the normal price` : price === 0 ? `${r.name}: free` : `${r.name}: ${money(price)} / month`);
+        await loadMonth();
+    } catch (e) { toast(e.message, true); }
+}
+
+// The student paid you another way (cash, bank transfer…)
+async function markPaid(r) {
+    const amountRaw = prompt(`${r.name} — ${monthLabel(pa.month)}\nAmount received (€):`, r.price ?? "");
+    if (amountRaw == null) return;
+    const amount = Number(String(amountRaw).replace(",", "."));
+    if (!isFinite(amount) || amount < 0) return toast("Write a number, e.g. 150", true);
+    const note = prompt("Note (optional) — e.g. cash, bank transfer:", "bank transfer");
+    if (note === null) return;
+    try {
+        await api("/api/admin/payments/manual", { method: "POST", body: JSON.stringify({ studentId: r.studentId, month: pa.month, amount, note }) });
+        toast(`${r.name}: marked as paid`);
+        await loadMonth();
+    } catch (e) { toast(e.message, true); }
+}
+
+async function undoManual(r) {
+    if (!confirm(`Remove the payment of ${r.name} for ${monthLabel(pa.month)}?`)) return;
+    try {
+        await api("/api/admin/payments/" + r.paymentId, { method: "DELETE" });
+        toast("Removed");
+        await loadMonth();
+    } catch (e) { toast(e.message, true); }
+}
+
+$("paMonth").addEventListener("change", async e => {
+    if (!/^\d{4}-\d{2}$/.test(e.target.value)) return;
+    pa.month = e.target.value;
+    history.replaceState(null, "", "?month=" + pa.month);
+    try { await loadMonth(); } catch (err) { toast(err.message, true); }
+});
+$("paSearch").addEventListener("input", renderList);
+$("paShowInactive").addEventListener("change", renderList);
+
+start();

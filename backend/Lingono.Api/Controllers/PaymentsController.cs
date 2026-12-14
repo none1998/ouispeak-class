@@ -96,6 +96,7 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
                 "PaidAt" = CASE WHEN {status} = 'paid' THEN COALESCE("PaidAt", now()) ELSE "PaidAt" END
             WHERE "BogOrderId" = {bogOrderId}
               AND NOT ("Status" = 'paid' AND {status} IN ('created', 'failed'))
+              AND COALESCE("Note", '') NOT LIKE 'marked unpaid by admin%'
             """);
         return status;
     }
@@ -464,6 +465,33 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
             ON CONFLICT ("StudentId") DO UPDATE SET "MonthlyPrice" = EXCLUDED."MonthlyPrice", "Note" = EXCLUDED."Note", "UpdatedAt" = now()
             """);
         return Ok(new { StudentId = studentId, Price = price });
+    }
+
+    public record UnpaidDto(string StudentId, string Month);
+
+    /// <summary>
+    /// Marks a month as NOT paid for one student (after you confirmed on the admin page).
+    /// Payments marked by hand are deleted; card payments are kept for your records but no longer count as paid.
+    /// It does not send any money back: refund a card payment in Stripe (Payments → the payment → Refund).
+    /// </summary>
+    [Authorize(Policy = "Admin")]
+    [HttpPost("api/admin/payments/unpaid")]
+    public async Task<IActionResult> MarkUnpaid(UnpaidDto dto)
+    {
+        if (!IsMonth(dto.Month)) return BadRequest("Bad month.");
+        var studentId = (dto.StudentId ?? "").Trim();
+        var removed = await db.Database.ExecuteSqlAsync($"""
+            DELETE FROM content."Payments"
+            WHERE "StudentId" = {studentId} AND "Month" = {dto.Month} AND "Status" = 'paid' AND "Method" = 'manual'
+            """);
+        var cancelled = await db.Database.ExecuteSqlAsync($"""
+            UPDATE content."Payments"
+            SET "Status" = 'failed',
+                "Note" = left('marked unpaid by admin ' || to_char(now(), 'YYYY-MM-DD') || COALESCE(' · ' || "Note", ''), 200)
+            WHERE "StudentId" = {studentId} AND "Month" = {dto.Month} AND "Status" = 'paid'
+            """);
+        if (removed + cancelled == 0) return NotFound("This month was not paid.");
+        return Ok(new { Removed = removed, Cancelled = cancelled });
     }
 
     /// <summary>Removes a payment you marked by hand (online card payments can't be removed here).</summary>

@@ -135,7 +135,7 @@ function renderList() {
                 : isFree(r) ? `<span class="pill pa-free"><i class="fa-solid fa-gift"></i> free</span>`
                 : `<span class="pill pa-due">not paid</span>`;
             const action = (isFree(r) && !r.paymentId) ? "" : r.paymentId
-                ? (r.method === "manual" ? `<button class="icon-btn danger pa-undo" data-i="${i}" title="Remove this payment (marked by hand)"><i class="fa-solid fa-trash"></i></button>` : "")
+                ? `<button class="btn btn-ghost danger pa-unpaid" data-i="${i}" title="Mark this month as NOT paid"><i class="fa-solid fa-rotate-left"></i> Mark unpaid</button>`
                 : `<button class="btn btn-ghost pa-mark" data-i="${i}"><i class="fa-solid fa-hand-holding-dollar"></i> Mark paid</button>`;
             return `<tr class="${r.active ? "" : "pa-inactive"}">
                 <td><b>${esc(r.name || "—")}</b><small class="pa-id">ID ${esc(r.studentId)}${r.active ? "" : " · inactive"}</small></td>
@@ -154,7 +154,7 @@ function renderList() {
             </tr>`;
         }).join("") || `<tr><td colspan="5" class="muted">No students.</td></tr>`}</tbody>`;
     $("paList").querySelectorAll(".pa-mark").forEach(b => b.onclick = () => markPaid(pa.rows[+b.dataset.i]));
-    $("paList").querySelectorAll(".pa-undo").forEach(b => b.onclick = () => undoManual(pa.rows[+b.dataset.i]));
+    $("paList").querySelectorAll(".pa-unpaid").forEach(b => b.onclick = () => markUnpaid(pa.rows[+b.dataset.i]));
     $("paList").querySelectorAll(".pa-setprice").forEach(b => b.onclick = () => setStudentPrice(pa.rows[+b.dataset.i]));
 }
 
@@ -189,6 +189,19 @@ async function markPaid(r) {
     try {
         await api("/api/admin/payments/manual", { method: "POST", body: JSON.stringify({ studentId: r.studentId, month: pa.month, amount, note }) });
         toast(`${r.name}: marked as paid`);
+        await loadMonth();
+    } catch (e) { toast(e.message, true); }
+}
+
+// Mark a paid month as NOT paid — asks you first (twice for a card payment)
+async function markUnpaid(r) {
+    const month = monthLabel(pa.month);
+    const card = r.method !== "manual";
+    if (!confirm(`Are you sure?\n\n${r.name} — ${month}\nPaid: ${money(r.paidAmount)} ${card ? "(card)" : "(by hand)"}\n\nThis month will be marked as NOT PAID.`)) return;
+    if (card && !confirm(`${r.name} paid ${money(r.paidAmount)} by CARD.\n\nMarking it unpaid does NOT send the money back.\nIf you want to refund it, do it in Stripe (Payments → this payment → Refund).\n\nMark ${month} as NOT PAID anyway?`)) return;
+    try {
+        await api("/api/admin/payments/unpaid", { method: "POST", body: JSON.stringify({ studentId: r.studentId, month: pa.month }) });
+        toast(`${r.name}: ${month} marked as not paid`);
         await loadMonth();
     } catch (e) { toast(e.message, true); }
 }

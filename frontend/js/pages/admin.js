@@ -1017,14 +1017,14 @@ start();
 // =====================================================================
 // SECTIONS: Course content / Courses (home page) / Students & scores
 // =====================================================================
-document.querySelectorAll(".section-btn").forEach((btn) => btn.addEventListener("click", () => openSection(btn.dataset.section)));
+document.querySelectorAll(".section-btn[data-section]").forEach((btn) => btn.addEventListener("click", () => openSection(btn.dataset.section)));
 
 async function openSection(section) {
     if (section === state.section) return;
     if (!confirmLeave()) return;
     state.unsaved = false;
     state.section = section;
-    document.querySelectorAll(".section-btn").forEach((b) => b.classList.toggle("active", b.dataset.section === section));
+    document.querySelectorAll(".section-btn[data-section]").forEach((b) => b.classList.toggle("active", b.dataset.section === section));
     $("contentTools").hidden = section !== "content";
 
     try {

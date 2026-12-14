@@ -138,7 +138,8 @@ function renderList() {
                 ? `<button class="btn btn-ghost danger pa-unpaid" data-i="${i}" title="Mark this month as NOT paid"><i class="fa-solid fa-rotate-left"></i> Mark unpaid</button>`
                 : `<button class="btn btn-ghost pa-mark" data-i="${i}"><i class="fa-solid fa-hand-holding-dollar"></i> Mark paid</button>`;
             return `<tr class="${r.active ? "" : "pa-inactive"}">
-                <td><b>${esc(r.name || "—")}</b><small class="pa-id">ID ${esc(r.studentId)}${r.active ? "" : " · inactive"}</small></td>
+                <td><b>${esc(r.name || "—")}</b><small class="pa-id">ID ${esc(r.studentId)}${r.active ? "" : " · inactive"}</small>
+                    <button class="pa-histbtn" data-i="${i}" title="All payments of this student"><i class="fa-solid fa-clock-rotate-left"></i> History</button></td>
                 <td>${esc(r.course || "—")}</td>
                 <td class="pa-price-cell">
                     ${isFree(r)
@@ -156,6 +157,43 @@ function renderList() {
     $("paList").querySelectorAll(".pa-mark").forEach(b => b.onclick = () => markPaid(pa.rows[+b.dataset.i]));
     $("paList").querySelectorAll(".pa-unpaid").forEach(b => b.onclick = () => markUnpaid(pa.rows[+b.dataset.i]));
     $("paList").querySelectorAll(".pa-setprice").forEach(b => b.onclick = () => setStudentPrice(pa.rows[+b.dataset.i]));
+    $("paList").querySelectorAll(".pa-histbtn").forEach(b => b.onclick = () => openHistory(pa.rows[+b.dataset.i]));
+}
+
+// ---------- payment history of one student ----------
+async function openHistory(r) {
+    const dlg = $("paHistory");
+    $("paHistTitle").textContent = r.name || "Student";
+    $("paHistSub").textContent = `${r.course || "—"} · ID ${r.studentId}`;
+    $("paHistBody").innerHTML = '<p class="muted">Loading…</p>';
+    dlg.showModal();
+    try {
+        const res = await api("/api/admin/payments/student/" + encodeURIComponent(r.studentId));
+        const rows = res.rows || [];
+        const paid = rows.filter(h => h.status === "paid");
+        const total = paid.reduce((s, h) => s + Number(h.amount || 0), 0);
+        $("paHistBody").innerHTML = rows.length ? `
+            <div class="pa-hist-sum"><b>${paid.length}</b> month${paid.length === 1 ? "" : "s"} paid · <b>${money(total)}</b> in total</div>
+            <table class="pa-table pa-hist-table">
+                <thead><tr><th>Month</th><th>Amount</th><th>How</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody>${rows.map(h => {
+                    const unpaid = h.status !== "paid" && h.status !== "refunded";
+                    const status = h.status === "paid" ? `<span class="pill pa-paid"><i class="fa-solid fa-check"></i> paid</span>`
+                        : h.status === "refunded" ? `<span class="pill pa-due">refunded</span>`
+                        : `<span class="pill pa-due">marked unpaid</span>`;
+                    const note = (h.note || "").replace(/^marked unpaid by admin \d{4}-\d{2}-\d{2}( · )?/, "");
+                    return `<tr class="${unpaid ? "pa-hist-off" : ""}">
+                        <td><b>${monthLabel(h.month)}</b>${h.course && h.course !== r.course ? `<small class="pa-id">${esc(h.course)}</small>` : ""}</td>
+                        <td>${money(h.amount)}</td>
+                        <td>${h.method === "manual" ? "by hand" : "card"}${note ? `<small class="pa-note">${esc(note)}</small>` : ""}</td>
+                        <td>${shortDate(h.paidAt || h.createdAt)} ${new Date(h.paidAt || h.createdAt).getFullYear()}</td>
+                        <td>${status}</td>
+                    </tr>`;
+                }).join("")}</tbody>
+            </table>` : '<p class="muted">No payments yet.</p>';
+    } catch (e) {
+        $("paHistBody").innerHTML = `<p class="muted">Could not load: ${esc(e.message)}</p>`;
+    }
 }
 
 // Personal monthly price for one student (discount). Empty = normal course price.

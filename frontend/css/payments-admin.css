@@ -44,3 +44,24 @@
 .pill.pa-personal { background: #eef4ff; color: #0055a5; }
 .pa-old { display: block; color: var(--muted); font-size: 0.78rem; white-space: normal; }
 .pill.pa-free { background: #ecfdf3; color: #15803d; }
+
+
+/* ---------- payment history of one student ---------- */
+.pa-histbtn {
+    display: inline-flex; align-items: center; gap: .35rem;
+    margin-top: .35rem; padding: .2rem .55rem; border-radius: 8px;
+    border: 1px solid #dbe4f0; background: #fff; color: #0055a5;
+    font: inherit; font-size: .75rem; font-weight: 600; cursor: pointer;
+}
+.pa-histbtn:hover { background: #eaf2fc; }
+.pa-dialog {
+    width: min(760px, calc(100vw - 2rem)); max-height: calc(100vh - 3rem);
+    border: none; border-radius: 18px; padding: 1.4rem;
+    box-shadow: 0 30px 60px -20px rgba(15, 23, 42, .35);
+}
+.pa-dialog::backdrop { background: rgba(15, 23, 42, .45); }
+.pa-dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+.pa-dialog-head h2 { margin: 0 0 .2rem; font-size: 1.25rem; }
+.pa-hist-sum { background: #f6f9fd; border-radius: 12px; padding: .7rem .9rem; margin-bottom: .8rem; }
+.pa-hist-table { width: 100%; }
+.pa-hist-off td { opacity: .55; }

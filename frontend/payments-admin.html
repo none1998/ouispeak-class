@@ -45,6 +45,18 @@
         </section>
     </div>
 
+    <!-- payment history of one student -->
+    <dialog class="pa-dialog" id="paHistory">
+        <div class="pa-dialog-head">
+            <div>
+                <h2 id="paHistTitle">Student</h2>
+                <small class="muted" id="paHistSub"></small>
+            </div>
+            <button class="icon-btn" id="paHistClose" title="Close" onclick="document.getElementById('paHistory').close()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="paHistBody"></div>
+    </dialog>
+
     <div class="toast" id="toast"></div>
 
     <script src="js/config.js"></script>

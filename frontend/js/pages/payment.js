@@ -80,10 +80,10 @@ function render() {
     }
     if (s.discount) document.getElementById("payOldPrice").textContent = money(s.coursePrice) + " €";
 
-    // this month + next month
+    // previous month (left) + this month (right)
     const months = [
-        { key: s.currentMonth, paid: s.currentPaid || s.free, label: "მიმდინარე თვე" },
-        { key: s.nextMonth, paid: s.nextPaid || s.free, label: "შემდეგი თვე" }
+        { key: s.previousMonth, paid: s.previousPaid || s.free, label: "წინა თვე" },
+        { key: s.currentMonth, paid: s.currentPaid || s.free, label: "მიმდინარე თვე" }
     ];
     document.getElementById("payMonths").innerHTML = months.map(m => `
         <div class="pay-month ${m.paid ? "is-paid" : ""}">
@@ -95,8 +95,8 @@ function render() {
             <span class="pay-chip">${s.free ? "უფასო" : m.paid ? "გადახდილია" : "გადასახდელია"}</span>
         </div>`).join("");
 
-    // which month the button pays
-    payMonth = !s.currentPaid ? s.currentMonth : (!s.nextPaid ? s.nextMonth : null);
+    // which month the button pays: last month first if it is still unpaid, then this month
+    payMonth = !s.previousPaid ? s.previousMonth : (!s.currentPaid ? s.currentMonth : null);
 
     const off = document.getElementById("payOff");
     const action = document.getElementById("payAction");
@@ -122,13 +122,12 @@ function render() {
         action.querySelector(".pay-agree").hidden = false;
         const btn = document.getElementById("payBtn");
         btn.classList.remove("is-done");
-        btn.innerHTML = `<i class="fa-solid fa-lock"></i> <span>${s.currentPaid ? "წინასწარ გადახდა" : "გადახდა"} — ${monthName(payMonth)} · ${money(s.price)} €</span>`;
+        btn.innerHTML = `<i class="fa-solid fa-lock"></i> <span>გადახდა — ${monthName(payMonth)} · ${money(s.price)} €</span>`;
         btn.disabled = !document.getElementById("payAgree").checked;
     }
 
     // history
     const hist = (s.history || []);
-    if (!document.getElementById("payHistory")) return;      // the history has its own page now (payment-history.html)
     document.getElementById("payHistory").hidden = hist.length === 0;
     document.getElementById("payHistoryList").innerHTML = hist.map(h => `
         <div class="pay-row ${h.status === "refunded" ? "is-refunded" : ""}">

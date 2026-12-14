@@ -115,7 +115,7 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
         var prices = await PricesOf(student);
         var price = prices.PersonalPrice ?? prices.CoursePrice;
         var now = GeorgiaNow;
-        string current = MonthKey(now), next = MonthKey(now.AddMonths(1));
+        string previous = MonthKey(now.AddMonths(-1)), current = MonthKey(now), next = MonthKey(now.AddMonths(1));
         var payments = await PaymentsOf(student.Id);
         bool Paid(string m) => payments.Any(p => p.Month == m && p.Status == "paid");
 
@@ -131,8 +131,10 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
             CoursePrice = prices.CoursePrice,
             Discount = prices.PersonalPrice != null && prices.CoursePrice != null && prices.PersonalPrice < prices.CoursePrice,
             Currency,
+            PreviousMonth = previous,
             CurrentMonth = current,
             NextMonth = next,
+            PreviousPaid = Paid(previous),
             CurrentPaid = Paid(current),
             NextPaid = Paid(next),
             Day = now.Day,
@@ -156,8 +158,9 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
 
         var now = GeorgiaNow;
         var month = string.IsNullOrWhiteSpace(dto.Month) ? MonthKey(now) : dto.Month.Trim();
-        if (month != MonthKey(now) && month != MonthKey(now.AddMonths(1)))
-            return BadRequest("You can pay for this month or next month only.");
+        // payment.html shows last month (left) and this month (right); next month is still accepted
+        if (month != MonthKey(now.AddMonths(-1)) && month != MonthKey(now) && month != MonthKey(now.AddMonths(1)))
+            return BadRequest("You can pay for last month, this month or next month only.");
 
         var prices = await PricesOf(student);
         var price = prices.PersonalPrice ?? prices.CoursePrice;
@@ -417,6 +420,27 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
             """).ToListAsync();
         return Ok(new { Month = m, Currency, Rows = rows });
     }
+    public record AdminHistoryRow(Guid Id, string Month, string Course, decimal Amount, string Currency, string Status,
+        string Method, string? Note, DateTime CreatedAt, DateTime? PaidAt);
+
+    /// <summary>All payments of one student (admin: "history" button next to the name).
+    /// Unfinished card attempts (student left the payment page) are not listed.</summary>
+    [Authorize(Policy = "Admin")]
+    [HttpGet("api/admin/payments/student/{studentId}")]
+    public async Task<IActionResult> StudentHistory(string studentId)
+    {
+        var id = (studentId ?? "").Trim();
+        var rows = await db.Database.SqlQuery<AdminHistoryRow>($"""
+            SELECT "Id", "Month", "Course", "Amount", "Currency", "Status", "Method", "Note", "CreatedAt", "PaidAt"
+            FROM content."Payments"
+            WHERE "StudentId" = {id}
+              AND ("Status" IN ('paid', 'refunded') OR COALESCE("Note", '') LIKE 'marked unpaid by admin%')
+            ORDER BY "Month" DESC, COALESCE("PaidAt", "CreatedAt") DESC
+            LIMIT 200
+            """).ToListAsync();
+        return Ok(new { StudentId = id, Rows = rows });
+    }
+
     public record AdminRow(string StudentId, string Name, string Course, bool Active, decimal? Price,
         decimal? CoursePrice, decimal? PersonalPrice, string? PriceNote,
         Guid? PaymentId, decimal? PaidAmount, DateTime? PaidAt, string? Method, string? Note, int PaidCount);

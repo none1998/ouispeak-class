@@ -158,9 +158,10 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
 
         var now = GeorgiaNow;
         var month = string.IsNullOrWhiteSpace(dto.Month) ? MonthKey(now) : dto.Month.Trim();
-        // payment.html shows last month (left) and this month (right); next month is still accepted
-        if (month != MonthKey(now.AddMonths(-1)) && month != MonthKey(now) && month != MonthKey(now.AddMonths(1)))
-            return BadRequest("You can pay for last month, this month or next month only.");
+        // A payment made in December is the fee for DECEMBER (due by the 10th), never for January.
+        // Only an unpaid previous month can also be paid. Next month can't be paid in advance.
+        if (month != MonthKey(now.AddMonths(-1)) && month != MonthKey(now))
+            return BadRequest("You can pay for last month or this month only.");
 
         var prices = await PricesOf(student);
         var price = prices.PersonalPrice ?? prices.CoursePrice;

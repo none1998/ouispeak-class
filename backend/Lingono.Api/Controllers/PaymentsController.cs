@@ -9,12 +9,15 @@ using Microsoft.EntityFrameworkCore;
 namespace Lingono.Api.Controllers;
 
 /// <summary>
-/// Monthly course fee, paid online with Bank of Georgia (payment.html) — or marked by hand by the admin.
+/// Monthly course fee, paid online (payment.html) — or marked by hand by the admin.
+/// Online payment goes through STRIPE (French micro-entreprise → Crédit Agricole) when its key is set,
+/// otherwise through Bank of Georgia (kept for later, switched off while its keys are empty).
 /// Tables: content."CoursePrices", content."StudentPrices" (personal price = discount), content."Payments"
 /// (sql/14_payments.sql + sql/15_payments_eur_discounts.sql). All prices are in EURO.
 ///
 /// Settings on Render (Environment):
-///     Bog__ClientId, Bog__ClientSecret   ← from Bank of Georgia (while empty, online payment stays OFF)
+///     Stripe__SecretKey, Stripe__WebhookSecret  ← from Stripe (used first when set)
+///     Bog__ClientId, Bog__ClientSecret          ← from Bank of Georgia (only used if Stripe is not set)
 ///     Payments__SiteUrl                  ← optional, default https://class.ouispeak.ge
 ///     Payments__ApiUrl                   ← optional, the public https address of this API (for the bank's callback)
 /// </summary>
@@ -23,6 +26,14 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
     ILogger<PaymentsController> log) : ControllerBase
 {
     private BogPayments Bog => new(httpFactory, config);
+    private StripePayments Stripe => new(httpFactory, config);
+
+    /// <summary>Online payment is ON when Stripe (first choice) or Bank of Georgia has its keys.</summary>
+    private bool OnlineOn => Stripe.IsConfigured || Bog.IsConfigured;
+    private string Provider => Stripe.IsConfigured ? "stripe" : Bog.IsConfigured ? "bog" : "none";
+
+    /// <summary>Stripe payment pages have ids starting with "cs_"; the others are Bank of Georgia orders.</summary>
+    private static bool IsStripeOrder(string orderId) => orderId.StartsWith("cs_", StringComparison.Ordinal);
 
     public record StudentRow(string Id, string Course, string Name, bool Active);
     public record PaymentRow(Guid Id, string StudentId, string Course, string Month, decimal Amount, string Currency, string Status,
@@ -70,11 +81,15 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
             ORDER BY "CreatedAt" DESC LIMIT 60
             """).ToListAsync();
 
-    /// <summary>Saves what the bank says about one order. A paid payment never goes back to "created"/"failed".</summary>
+    /// <summary>Saves what Stripe / the bank says about one order. A paid payment never goes back to "created"/"failed".
+    /// (The column "BogOrderId" holds the order id of either: Stripe "cs_..." or Bank of Georgia.)</summary>
     private async Task<string?> ApplyBankStatus(string bogOrderId)
     {
-        var receipt = await Bog.GetReceiptAsync(bogOrderId, HttpContext.RequestAborted);
-        var status = BogPayments.MapStatus(receipt.Status);
+        string status;
+        if (IsStripeOrder(bogOrderId))
+            status = StripePayments.MapStatus(await Stripe.GetSessionAsync(bogOrderId, HttpContext.RequestAborted));
+        else
+            status = BogPayments.MapStatus((await Bog.GetReceiptAsync(bogOrderId, HttpContext.RequestAborted)).Status);
         await db.Database.ExecuteSqlAsync($"""
             UPDATE content."Payments"
             SET "Status" = {status},
@@ -105,9 +120,10 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
 
         return Ok(new
         {
-            Enabled = Bog.IsConfigured && price > 0,
+            Enabled = OnlineOn && price > 0,
             Free = price == 0,
-            Configured = Bog.IsConfigured,
+            Configured = OnlineOn,
+            Provider,
             student.Name,
             student.Course,
             Price = price,
@@ -125,13 +141,14 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
         });
     }
 
-    /// <summary>Starts a payment: creates it at Bank of Georgia and returns the bank page address.</summary>
+    /// <summary>Starts a payment: creates it at Stripe (or Bank of Georgia) and returns the secure payment page address.</summary>
     [Authorize]
     [HttpPost("api/payments/checkout")]
     public async Task<IActionResult> Checkout(CheckoutDto dto)
     {
         var bog = Bog;
-        if (!bog.IsConfigured) return StatusCode(503, "Online payment is not switched on yet.");
+        var stripe = Stripe;
+        if (!stripe.IsConfigured && !bog.IsConfigured) return StatusCode(503, "Online payment is not switched on yet.");
         var student = await CurrentStudent();
         if (student == null) return NotFound("Student not found.");
         if (student.Course.Length == 0) return BadRequest("No course.");
@@ -157,6 +174,36 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
             INSERT INTO content."Payments" ("Id", "StudentId", "Course", "Month", "Amount", "Currency", "Status", "Method")
             VALUES ({id}, {student.Id}, {student.Course}, {month}, {price.Value}, {Currency}, 'created', 'card')
             """);
+
+        if (stripe.IsConfigured)
+        {
+            try
+            {
+                var session = await stripe.CreateCheckoutAsync(
+                    paymentId: id,
+                    amount: price.Value,
+                    currency: Currency,
+                    productName: $"OuiSpeak — {student.Course}",
+                    description: $"{student.Course} — {month} ({student.Name})",
+                    successUrl: $"{SiteUrl}/payment.html?paid={id}",
+                    cancelUrl: $"{SiteUrl}/payment.html?failed={id}",
+                    email: User.FindFirstValue(ClaimTypes.Email),
+                    ct: HttpContext.RequestAborted);
+
+                await db.Database.ExecuteSqlAsync($"""
+                    UPDATE content."Payments" SET "BogOrderId" = {session.Id} WHERE "Id" = {id}
+                    """);
+                return Ok(new { PaymentId = id, Url = session.Url });
+            }
+            catch (Exception ex)
+            {
+                log.LogError(ex, "Stripe checkout failed");
+                await db.Database.ExecuteSqlAsync($"""
+                    UPDATE content."Payments" SET "Status" = 'failed', "Note" = 'stripe error' WHERE "Id" = {id}
+                    """);
+                return StatusCode(502, "The payment service did not answer. Try again.");
+            }
+        }
 
         try
         {
@@ -202,10 +249,10 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
 
         var status = row.Status;
         // the bank's message may arrive a few seconds later: ask the bank directly
-        if (status == "created" && row.BogOrderId != null && Bog.IsConfigured)
+        if (status == "created" && row.BogOrderId != null && (IsStripeOrder(row.BogOrderId) ? Stripe.IsConfigured : Bog.IsConfigured))
         {
             try { status = await ApplyBankStatus(row.BogOrderId) ?? status; }
-            catch (Exception ex) { log.LogWarning(ex, "BOG receipt failed"); }
+            catch (Exception ex) { log.LogWarning(ex, "Payment status check failed"); }
         }
         return Ok(new { row.Id, row.Month, row.Amount, row.Currency, Status = status });
     }
@@ -245,6 +292,55 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
     }
 
     // ============================================================
+    // STRIPE → API (webhook "checkout.session.completed" etc.)
+    // Stripe address to enter:  https://<your API on Render>/api/payments/stripe/webhook
+    // The signature is checked, and again we ask Stripe for the real state before saving.
+    // ============================================================
+    [AllowAnonymous]
+    [HttpPost("api/payments/stripe/webhook")]
+    public async Task<IActionResult> StripeWebhook()
+    {
+        var stripe = Stripe;
+        if (!stripe.IsConfigured) return Ok();
+        string body;
+        using (var reader = new StreamReader(Request.Body, System.Text.Encoding.UTF8))
+            body = await reader.ReadToEndAsync(HttpContext.RequestAborted);
+
+        if (stripe.HasWebhookSecret && !stripe.VerifyWebhook(body, Request.Headers["Stripe-Signature"].ToString()))
+        {
+            log.LogWarning("Stripe webhook: bad signature");
+            return BadRequest();
+        }
+
+        string? type = null, sessionId = null;
+        try
+        {
+            var node = JsonNode.Parse(body);
+            type = node?["type"]?.ToString();
+            sessionId = node?["data"]?["object"]?["id"]?.ToString();
+        }
+        catch { /* not JSON */ }
+        if (type == null || !type.StartsWith("checkout.session.", StringComparison.Ordinal)
+            || string.IsNullOrWhiteSpace(sessionId) || !IsStripeOrder(sessionId)) return Ok();   // other events: ignored
+
+        var known = await db.Database.SqlQuery<int>($"""
+            SELECT count(*)::int AS "Value" FROM content."Payments" WHERE "BogOrderId" = {sessionId}
+            """).SingleAsync();
+        if (known == 0) return Ok();   // not one of ours
+
+        try
+        {
+            await ApplyBankStatus(sessionId);
+            return Ok();
+        }
+        catch (Exception ex)
+        {
+            log.LogError(ex, "Stripe webhook: session check failed for {SessionId}", sessionId);
+            return StatusCode(500);   // Stripe will try again
+        }
+    }
+
+    // ============================================================
     // ADMIN (payments-admin.html)
     // ============================================================
 
@@ -265,7 +361,7 @@ public class PaymentsController(AppDbContext db, IHttpClientFactory httpFactory,
             WHERE COALESCE(n.c, '') <> ''
             ORDER BY n.c
             """).ToListAsync();
-        return Ok(new { Configured = Bog.IsConfigured, Currency, Courses = rows });
+        return Ok(new { Configured = OnlineOn, Provider, StripeTestMode = Stripe.IsTestMode, StripeWebhook = Stripe.HasWebhookSecret, Currency, Courses = rows });
     }
     public record PriceRow(string Course, decimal? Price, int Students);
 

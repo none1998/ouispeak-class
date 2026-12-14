@@ -63,9 +63,14 @@ async function loadPrices() {
     const bank = $("paBank");
     bank.hidden = false;
     bank.className = "pa-bank " + (res.configured ? "is-on" : "is-off");
-    bank.innerHTML = res.configured
-        ? '<i class="fa-solid fa-circle-check"></i> Bank of Georgia is connected: students can pay online.'
-        : '<i class="fa-solid fa-plug-circle-xmark"></i> Online payment is <b>OFF</b> — add <code>Bog__ClientId</code> and <code>Bog__ClientSecret</code> in Render → Environment when the bank gives them to you. Until then students see “ონლაინ გადახდა მალე ჩაირთვება”.';
+    bank.innerHTML = !res.configured
+        ? '<i class="fa-solid fa-plug-circle-xmark"></i> Online payment is <b>OFF</b> — add <code>Stripe__SecretKey</code> and <code>Stripe__WebhookSecret</code> in Render → Environment. Until then students see “ონლაინ გადახდა მალე ჩაირთვება”.'
+        : res.provider === "stripe"
+            ? (res.stripeTestMode
+                ? '<i class="fa-solid fa-flask"></i> Stripe is connected in <b>TEST mode</b>: no real money. Pay with the test card 4242 4242 4242 4242 (any future date, any CVC). Put the <code>sk_live_</code> key in Render when you are ready for real payments.'
+                : '<i class="fa-solid fa-circle-check"></i> Stripe is connected (<b>real payments</b>): money goes to your Crédit Agricole account.')
+              + (res.stripeWebhook ? '' : ' <b>Missing:</b> <code>Stripe__WebhookSecret</code> — add the webhook so payments are saved even if a student closes the page.')
+            : '<i class="fa-solid fa-circle-check"></i> Bank of Georgia is connected: students can pay online.';
     renderPrices();
 }
 

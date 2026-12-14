@@ -1265,7 +1265,9 @@ function renderStudentsTable(list) {
                 type: "checkbox", checked: st.is_active !== false, "aria-label": `Active: ${studentName(st)}`,
                 onchange: (e) => quickToggleActive(st, e.target)
             })),
-            h("td", {}, h("button", { class: "btn btn-ghost", onclick: () => startEditStudent(st) }, h("i", { class: "fa-solid fa-pen" }), "Edit"))))));
+            h("td", { class: "student-actions", style: "white-space:nowrap" },
+                h("button", { class: "btn btn-ghost", onclick: () => startEditStudent(st) }, h("i", { class: "fa-solid fa-pen" }), "Edit"),
+                h("button", { class: "btn btn-ghost danger", title: "Remove this student and all their data", onclick: () => removeStudent(st) }, h("i", { class: "fa-solid fa-trash" }), "Remove"))))));
 }
 
 async function quickToggleActive(st, checkbox) {
@@ -1359,14 +1361,24 @@ async function saveStudent() {
 
 async function deleteStudent() {
     const ed = studentsUi.edit;
-    if (!confirm(`Delete ${studentName(ed.data)} and their scores?\n(Their login account stays in Supabase → Authentication.)`)) return;
+    await removeStudent({ ...ed.data, id: ed.originalId });
+}
+
+// Removes a student and ALL their data (asks twice — this can't be undone)
+async function removeStudent(st) {
+    const name = studentName(st) || `ID ${st.id}`;
+    if (!confirm(`Are you sure you want to REMOVE ${name}?\n\nThis deletes everything of this student:\n• the student and their login account\n• scores and homework ticks\n• journal, mistakes diary, progress & badges, game wins\n• listening counters and personal price\n\nPayments are kept for your accounting.\nThis can NOT be undone.`)) return;
+    const typed = prompt(`To confirm, type DELETE (capital letters) to remove ${name}:`);
+    if (typed === null) return;
+    if (typed.trim() !== "DELETE") return toast("Not removed (you didn't type DELETE)", true);
     try {
-        await api(`/api/admin/students/${encodeURIComponent(ed.originalId)}`, { method: "DELETE" });
-        state.unsaved = false;
-        studentsUi.edit = null;
+        const res = await api(`/api/admin/students/${encodeURIComponent(st.id)}`, { method: "DELETE" });
+        if (studentsUi.edit && String(studentsUi.edit.originalId) === String(st.id)) { state.unsaved = false; studentsUi.edit = null; }
         await loadStudentsAndScores();
         renderEditor();
-        toast("Student deleted");
+        if (res && res.hadLogin && !res.loginDeleted)
+            toast(`${name} removed. Their login account could not be deleted automatically: delete it in Supabase → Authentication → Users.`, true);
+        else toast(`${name} and all their data removed`);
     } catch (err) { toast(err.message, true); }
 }
 

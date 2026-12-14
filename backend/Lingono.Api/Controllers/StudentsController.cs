@@ -67,14 +67,61 @@ public class StudentsController(AppDbContext db) : ControllerBase
         catch (Npgsql.PostgresException e) { return BadRequest(Friendly(e)); }
     }
 
+    /// <summary>
+    /// Removes a student and ALL their data: scores, homework ticks, weekly advice, journal, mistakes diary,
+    /// progress/badges, game wins, listening counters, personal price — and their login account.
+    /// Payments are KEPT (you must keep accounting records), but they are no longer linked to a name.
+    /// </summary>
     [HttpDelete("students/{id}")]
     public async Task<IActionResult> DeleteStudent(string id)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync();
-        await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM public.\"Scores\" WHERE student_id::text = {id}");
-        var deleted = await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM public.\"Students\" WHERE id::text = {id}");
-        await transaction.CommitAsync();
-        return deleted == 0 ? NotFound() : NoContent();
+        var authId = await StudentAuthId(id);
+
+        // (table, column, which id) — a table that does not exist yet is skipped
+        (string Table, string Column, bool ByAuth)[] data =
+        [
+            ("public.\"Scores\"", "student_id", false),
+            ("content.\"HomeworkSubmissions\"", "\"StudentId\"", false),
+            ("content.\"HomeworkCoach\"", "\"StudentId\"", false),
+            ("content.\"JournalPages\"", "\"StudentId\"", false),
+            ("content.\"MistakeDiary\"", "\"StudentId\"", false),
+            ("content.\"StudentActivity\"", "\"StudentId\"", false),
+            ("content.\"VocabGameWins\"", "\"StudentId\"", false),
+            ("content.\"StudentPrices\"", "\"StudentId\"", false),
+            ("content.\"AudioPlays\"", "\"AuthId\"", true),
+        ];
+
+        int deleted;
+        var removed = new Dictionary<string, int>();
+        await using (var transaction = await db.Database.BeginTransactionAsync())
+        {
+            foreach (var (table, column, byAuth) in data)
+            {
+                var value = byAuth ? authId : id;
+                if (string.IsNullOrEmpty(value)) continue;
+                var exists = await QueryText("SELECT (to_regclass(@t) IS NOT NULL)::text", ("t", table));
+                if (exists != "true") continue;
+                // table/column names are fixed above (never from the request); the id is a parameter
+                removed[table] = await db.Database.ExecuteSqlRawAsync(
+                    $"DELETE FROM {table} WHERE {column}::text = {{0}}", value);
+            }
+            deleted = await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM public.\"Students\" WHERE id::text = {id}");
+            if (deleted == 0) { await transaction.RollbackAsync(); return NotFound(); }
+            await transaction.CommitAsync();
+        }
+
+        // the login account (Supabase → Authentication). If the database refuses, the admin deletes it by hand.
+        var loginDeleted = false;
+        if (!string.IsNullOrEmpty(authId))
+        {
+            try
+            {
+                loginDeleted = await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM auth.users WHERE id::text = {authId}") > 0;
+            }
+            catch { /* no permission: shown on the admin page */ }
+        }
+
+        return Ok(new { Deleted = true, HadLogin = !string.IsNullOrEmpty(authId), LoginDeleted = loginDeleted, Removed = removed });
     }
 
     // ---------------- Listening limits (exercise audios) ----------------

@@ -118,3 +118,6 @@
     .gm-weeks { padding: 1.1rem; }
     .gm-week-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* the student's own OuiBot on the picture */
+.gm-robo-img { width: 22cqw; height: auto; filter: drop-shadow(0 2.5cqw 3.5cqw rgba(0, 0, 0, 0.3)); }

@@ -103,6 +103,23 @@ function renderGames() {
             </div>
         </article>`;
     document.querySelectorAll("[data-game]").forEach(b => b.onclick = () => chooseGame(GAMES.find(g => g.id === b.dataset.game)));
+    showOwnRobot();
+}
+
+// the student's own OuiBot on the picture (instead of the drawn robot)
+async function showOwnRobot() {
+    try {
+        if (!window.VocabGame || !window.VocabGame.loadOuiBot || !window.Robot3D || !window.Robot3D.supported) return;
+        const bot = await window.VocabGame.loadOuiBot();
+        if (!bot) return;
+        const url = window.Robot3D.snapshot(bot.profile, "full", 92, 110);
+        if (!url) return;
+        document.querySelectorAll(".gm-thumb-bataille .gm-robo svg").forEach(svg => {
+            const img = document.createElement("img");
+            img.src = url; img.alt = bot.name; img.className = "gm-robo-img"; img.draggable = false;
+            svg.replaceWith(img);
+        });
+    } catch (e) { /* keep the drawn robot */ }
 }
 
 // the picture of a game (drawn with HTML, no image file needed)

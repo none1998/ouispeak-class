@@ -534,3 +534,104 @@ body.vg-lock { overflow: hidden; }
     .vg-tile { border-radius: 11px; }
     .vg-score { padding: 8px 10px; }
 }
+
+
+/* =====================================================================
+   THUMBNAIL LOOK (Dec 2026) — the game looks like its picture on games.html:
+   course-blue background with soft light, a glassy board, white word tiles,
+   red tiles for the robot, dark tiles with a light frame for you, "VS".
+   The student's own OuiBot plays against them (see loadOuiBot in vocab-game.js).
+   (Last rules in the file, so they replace the older ones above.)
+   ===================================================================== */
+.vg-window {
+    color: #fff;
+    background:
+        radial-gradient(circle at 88% 6%, rgba(255, 255, 255, .20), transparent 38%),
+        radial-gradient(circle at 6% 104%, rgba(255, 255, 255, .12), transparent 44%),
+        var(--course-gradient, linear-gradient(135deg, #0055a5 0%, #082c55 100%));
+    box-shadow: 0 34px 80px -30px rgba(3, 20, 45, .85);
+}
+.vg-head { padding: 18px 22px 6px; }
+.vg-title { color: #fff; font-size: 1.35rem; font-weight: 900; letter-spacing: -.01em; text-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.vg-sub { color: rgba(255, 255, 255, .75); font-weight: 600; text-shadow: none; }
+.vg-title-ic { background: rgba(255, 255, 255, .16); color: #fff; }
+.vg-close { background: rgba(255, 255, 255, .14); color: #fff; }
+.vg-close:hover { background: #ef4135; color: #fff; }
+
+/* ---------- start ---------- */
+.vg-start-hero { background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.vg-vs-inline { display: inline-block; padding: 1px 8px; margin: 0 2px; border-radius: 8px; background: rgba(8, 44, 85, .55); font-weight: 900; transform: rotate(-6deg); }
+.vg-rules-box { background: #fff; color: #334155; box-shadow: 0 18px 36px -24px rgba(3, 20, 45, .8); }
+.vg-bonjeu, .vg-levels-title, .vg-best { color: #fff; }
+.vg-level { box-shadow: 0 18px 34px -22px rgba(3, 20, 45, .9); }
+.vg-level:hover { box-shadow: 0 20px 36px -20px rgba(3, 20, 45, .9), 0 0 0 3px #fff; }
+.vg-loading { color: #fff; }
+.vg-loading .vg-spinner { border-color: rgba(255, 255, 255, .25); border-top-color: #fff; }
+
+/* ---------- score bar: you VS OuiBot ---------- */
+.vg-score { background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.vg-player-name { color: rgba(255, 255, 255, .75); }
+.vg-player b, #vgYou, #vgAi { color: #fff; }
+.vg-av { background: #082c55; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .85); color: #fff; }
+.vg-av-robo { background: rgba(255, 255, 255, .95); overflow: hidden; padding: 0; box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .5); }
+.vg-bot-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vg-vs { font-weight: 900; font-size: .95rem; letter-spacing: .04em; color: #fff; padding: 4px 10px; border-radius: 10px;
+    background: rgba(8, 44, 85, .55); transform: rotate(-8deg); box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .5); }
+.vg-chip { background: rgba(255, 255, 255, .16); color: #fff; box-shadow: none; }
+.vg-chip .fa-lightbulb { color: #fde68a; }
+.vg-chip .fa-fire { color: #fdba74; }
+.vg-bar { background: rgba(255, 255, 255, .16); }
+.vg-bar-you { background: #fff; }
+.vg-bar-ai { background: linear-gradient(90deg, #ef4135, #c2281d); }
+.vg-status { color: #fff; }
+.vg-status b { color: #fff; }
+.vg-timer { background: rgba(255, 255, 255, .2); }
+.vg-timer-num { color: rgba(255, 255, 255, .85); }
+
+/* ---------- board: glassy panel, tiles like the picture ---------- */
+.vg-arena { background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 24px 44px -26px rgba(3, 20, 45, .8); }
+.vg-zone-label { background: rgba(255, 255, 255, .92); color: #082c55; }
+.vg-zone-label-ai { background: #ef4135; color: #fff; }
+/* free word tiles: white with navy words */
+.vg-tile { background: #fff; color: #082c55; border-radius: 14px; box-shadow: 0 8px 16px -12px rgba(3, 20, 45, .7); }
+.vg-free.vg-zone-ai, .vg-free.vg-zone-you { box-shadow: 0 8px 16px -12px rgba(3, 20, 45, .7); }
+.vg-fill { background: #eaf3ff; }
+.vg-lang { color: #94a3b8; }
+/* your tiles: dark with a light frame (like in the picture) */
+.vg-own-you, .vg-board-active .vg-locked.vg-own-you {
+    background: #082c55; color: #fff; opacity: 1;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .85), 0 10px 18px -12px rgba(3, 20, 45, .9);
+}
+.vg-own-you .vg-tile-sub { color: rgba(255, 255, 255, .7); }
+/* robot's tiles: red */
+.vg-own-ai, .vg-own-ai.vg-fill, .vg-board-active .vg-locked.vg-own-ai {
+    background: linear-gradient(135deg, #ef4135 0%, #c2281d 100%); color: #fff; opacity: 1;
+    box-shadow: 0 10px 18px -12px rgba(120, 20, 12, .9);
+}
+.vg-own-ai .vg-lang, .vg-own-ai .vg-mode-ic, .vg-own-ai .vg-fill-ic, .vg-own-ai .vg-fill-txt { color: rgba(255, 255, 255, .8); }
+/* your turn: tiles you can't open are see-through, tiles you can open glow */
+.vg-board-active .vg-locked { background: rgba(255, 255, 255, .72); color: rgba(8, 44, 85, .72); box-shadow: none; }
+.vg-board-active .vg-locked.vg-fill { background: rgba(234, 243, 255, .72); }
+.vg-board-active .vg-locked .vg-fill-ic, .vg-board-active .vg-locked .vg-fill-txt { color: rgba(0, 85, 165, .75); }
+.vg-can { background: #fff; box-shadow: 0 0 0 3px #7dd3fc, 0 0 22px 2px rgba(125, 211, 252, .55); }
+.vg-can-duel { box-shadow: 0 0 0 3px #fbbf24, 0 0 22px 2px rgba(251, 191, 36, .5); }
+.vg-open-badge { background: #16a34a; color: #fff; }
+.vg-shielded { box-shadow: inset 0 0 0 3px #fde68a, 0 10px 18px -12px rgba(3, 20, 45, .9); }
+.vg-legend span { background: rgba(255, 255, 255, .14); color: #fff; }
+
+/* ---------- the OuiBot in the middle ---------- */
+.vg-robo-3d { width: 150px; height: 170px; filter: drop-shadow(0 14px 18px rgba(3, 20, 45, .45)); }
+.vg-robo-3d .r3d-canvas { width: 100%; height: 100%; display: block; }
+.vg-robo-name { color: #0055a5; font-size: .7rem; }
+.vg-pointer-line { stroke: #fff; }
+.vg-pointer marker path { fill: #fff; }
+
+/* ---------- end / review on the blue background ---------- */
+.vg-end, .vg-review-screen { background: #fff; color: #334155; border-radius: 22px; padding: 18px; box-shadow: 0 24px 50px -28px rgba(3, 20, 45, .9); }
+.vg-review-title { color: #082c55; }
+
+@media (max-width: 600px) {
+    .vg-title { font-size: 1.1rem; }
+    .vg-robo-3d { width: 120px; height: 136px; }
+    .vg-vs { font-size: .8rem; padding: 3px 8px; }
+}

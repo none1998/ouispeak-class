@@ -177,6 +177,67 @@
             </g>
         </svg>`;
 
+    // ---------- the student's own OuiBot (built on the home page) ----------
+    // Read from the account (same place as ouibot.js) — falls back to the drawn robot if there is none.
+    async function loadOuiBot() {
+        try {
+            if (typeof _supabase === "undefined") return null;
+            const { data } = await _supabase.auth.getSession();
+            const user = data && data.session && data.session.user;
+            if (!user) return null;
+            let st = (user.user_metadata && user.user_metadata.ouibot) || null;
+            if (!st || !st.profile) { try { st = JSON.parse(localStorage.getItem("ouibot_" + user.id) || "null"); } catch (e) { st = null; } }
+            const p = st && st.profile;
+            if (!p || !p.name) return null;
+            return { name: String(p.name).slice(0, 24), profile: migrateBot(p) };
+        } catch (e) { return null; }
+    }
+    // older robots → the 3D look (same rules as ouibot.js)
+    function migrateBot(p) {
+        if (!p || p.v === 4) return p;
+        const OPT = (window.Robot3D && window.Robot3D.OPTIONS) || {};
+        const k = (map, key, fb) => (map && map[key] ? key : fb);
+        const body = { blanc: "blanc", argent: "argent", perle: "rose", glacier: "bleu", champagne: "jaune", graphite: "noir", noir: "noir" };
+        const acc = { anthracite: "noir", noir: "noir", blanc: "argent", or: "or", cyan: "bleu", rose: "rose" };
+        const eye = { marron: "jaune", noisette: "jaune", vert: "vert", bleu: "bleu", gris: "blanc", cyan: "cyan", violet: "violet" };
+        const top = { casque: "casque", casquette: "casquette", bonnet: "casquette", noeud: "noeud", fleur: "noeud", bandeau: "antenne" };
+        const chest = { coeur: "coeur", anneau: "anneau", drapeau: "drapeau", etoile: "etoile", aucun: "aucun" };
+        return {
+            name: p.name, gender: p.gender, v: 4, head: "ronde",
+            body: k(OPT.body, body[p.shell], "blanc"), accent: k(OPT.accent, acc[p.joint], "bleu"),
+            eyes: p.gender === "f" ? "ovale" : "rond", eyeColor: k(OPT.eyeColor, eye[p.eyeColor], "cyan"),
+            top: top[p.acc] || "antenne", chest: chest[p.emblem] || "coeur",
+            extra: p.glasses && p.glasses !== "aucune" ? "lunettes" : (p.outfit === "echarpe" ? "echarpe" : "aucun")
+        };
+    }
+    function botName() { return (G && G.bot && G.bot.name) || "რობო"; }
+    function botPic(frame, w, h) {
+        const R3 = window.Robot3D;
+        if (!G || !G.bot || !R3 || !R3.supported) return "";
+        try { return R3.snapshot(G.bot.profile, frame, w, h) || ""; } catch (e) { return ""; }
+    }
+    // small picture of the robot (score bar); the drawn robot if there is no OuiBot
+    function botAvatar() {
+        const url = botPic("head", 44, 44);
+        return url ? `<img class="vg-bot-img" src="${url}" alt="${esc(botName())}" draggable="false">` : ROBO_SVG;
+    }
+    // the big robot in the middle: the live 3D OuiBot (moves, talks), or the drawn one with its pointing arm
+    function setupBigBot() {
+        const fig = root && root.querySelector(".vg-robo-figure");
+        if (!fig) return;
+        const R3 = window.Robot3D;
+        if (G && G.bot && R3 && R3.supported) {
+            fig.innerHTML = '<div class="vg-robo-3d"></div>';
+            try { G.bot3d = R3.mount(fig.firstChild, G.bot.profile, { frame: "full", label: G.bot.name }); } catch (e) { G.bot3d = null; fig.innerHTML = ROBO_BIG; }
+        } else fig.innerHTML = ROBO_BIG;
+        const nm = root.querySelector(".vg-robo-name");
+        if (nm) nm.textContent = botName();
+    }
+    function botGesture(name, talkMs) {
+        if (!G || !G.bot3d) return;
+        try { if (name) G.bot3d.gesture(name); if (talkMs) G.bot3d.talkFor(talkMs); } catch (e) {}
+    }
+
     // ONE simple sentence per robot turn (spoken out loud in French)
     const LINES = {
         word: ["Alors, cette fois-ci, je choisis cette case !", "Hmm… je prends cette case-là !", "À mon tour ! Je choisis celle-ci.",
@@ -222,7 +283,7 @@
                 <svg class="vg-pointer" id="vgPointer" aria-hidden="true"></svg>
                 <div class="vg-robo" id="vgRobo" aria-live="polite">
                     <div class="vg-robo-bubble"><div class="vg-robo-name">რობო</div><div class="vg-robo-text" id="vgRoboText"></div></div>
-                    ${ROBO_BIG}
+                    <div class="vg-robo-figure">${ROBO_BIG}</div>
                 </div>
             </div>`;
         document.body.appendChild(root);
@@ -234,11 +295,19 @@
         G.sentencesPromise = fetchSentences(words, opts.course).then(r => { if (G) G.aiSentences = r; return r; });
         G.expertEarned = null;   // null = unknown, true/false after asking the server
         loadExpertState();
-        renderStart();
+        body().innerHTML = '<div class="vg-loading"><div class="vg-spinner"></div></div>';
+        const g = G;
+        Promise.race([loadOuiBot(), wait(1500).then(() => null)]).then(bot => {
+            if (G !== g) return;
+            G.bot = bot;
+            setupBigBot();
+            renderStart();
+        });
     }
 
     function close() {
         try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+        try { if (G && G.bot3d) G.bot3d.destroy(); } catch (e) {}
         stopTimer();
         if (root) root.remove();
         root = null;
@@ -392,7 +461,7 @@ Reply ONLY with: {"items":[{"i":0,"sentence":"…","answer":"…","ka":"…"}]}`
                 <div class="vg-start-hero">
                     <div class="vg-start-icon"><i class="fa-solid fa-chess-board"></i></div>
                     <h2>დაიპყარი დაფა სიტყვებით!</h2>
-                    <p class="vg-lead">${G.words.length} სიტყვა · ${G.phrases.length} ფრაზა · შენ რობოს წინააღმდეგ</p>
+                    <p class="vg-lead">${G.words.length} სიტყვა · ${G.phrases.length} ფრაზა · შენ <b class="vg-vs-inline">VS</b> ${G.bot ? esc(G.bot.name) : "რობო"}</p>
                 </div>
                 <div class="vg-rules-box">
                     <div class="vg-rules-title"><i class="fa-solid fa-book-open"></i> თამაშის წესები</div>
@@ -557,11 +626,12 @@ Reply ONLY with: {"items":[{"i":0,"sentence":"…","answer":"…","ka":"…"}]}`
                     <div class="vg-player vg-player-you"><span class="vg-av"><i class="fa-solid fa-user"></i></span>
                         <span><span class="vg-player-name">შენ</span><b id="vgYou">0</b></span></div>
                     <div class="vg-mid">
+                        <span class="vg-vs">VS</span>
                         <span class="vg-chip" title="მინიშნებები"><i class="fa-solid fa-lightbulb"></i> <b id="vgHints">${G.hints}</b></span>
                         <span class="vg-chip" title="ზედიზედ სწორი"><i class="fa-solid fa-fire"></i> <b id="vgStreak">0</b></span>
                     </div>
-                    <div class="vg-player vg-player-ai"><span><span class="vg-player-name">რობო</span><b id="vgAi">0</b></span>
-                        <span class="vg-av vg-av-robo">${ROBO_SVG}</span></div>
+                    <div class="vg-player vg-player-ai"><span><span class="vg-player-name">${esc(botName())}</span><b id="vgAi">0</b></span>
+                        <span class="vg-av vg-av-robo">${botAvatar()}</span></div>
                 </div>
                 <div class="vg-bar"><div class="vg-bar-you" id="vgBarYou"></div><div class="vg-bar-ai" id="vgBarAi"></div></div>
                 <div class="vg-turnbar" id="vgTurnbar">
@@ -569,7 +639,7 @@ Reply ONLY with: {"items":[{"i":0,"sentence":"…","answer":"…","ka":"…"}]}`
                     <div class="vg-timer" id="vgPickTimer" hidden><div class="vg-timer-fill"></div><span class="vg-timer-num"></span></div>
                 </div>
                 <div class="vg-arena">
-                    <div class="vg-zone-label vg-zone-label-ai"><i class="fa-solid fa-robot"></i> რობოს მხარე</div>
+                    <div class="vg-zone-label vg-zone-label-ai"><i class="fa-solid fa-robot"></i> ${G.bot ? esc(G.bot.name) + " · " : ""}რობოს მხარე</div>
                     <div class="vg-board" id="vgBoard" style="grid-template-columns: repeat(${G.cols}, 1fr)"></div>
                     <div class="vg-zone-label vg-zone-label-you"><i class="fa-solid fa-user"></i> შენი მხარე</div>
                 </div>
@@ -691,7 +761,7 @@ Reply ONLY with: {"items":[{"i":0,"sentence":"…","answer":"…","ka":"…"}]}`
             const cy = cr.top + cr.height / 2 - wr.top;
             below = cy < (visTop + visBottom) / 2;
             // keep a clear gap between the robot and the tile (robot ≈ 150 px high, bubble ≈ 90 px)
-            const half = (r.querySelector(".vg-robo-big") || {}).clientHeight / 2 || 70;
+            const half = (r.querySelector(".vg-robo-big, .vg-robo-3d") || {}).clientHeight / 2 || 70;
             if (below) ty = Math.min(Math.max(visTop + (visBottom - visTop) * 0.55, cr.bottom - wr.top + 50 + half), visBottom - half - 100);
             else ty = Math.max(Math.min(visTop + (visBottom - visTop) * 0.45, cr.top - wr.top - 50 - half), visTop + half + 100);
         }
@@ -703,7 +773,22 @@ Reply ONLY with: {"items":[{"i":0,"sentence":"…","answer":"…","ka":"…"}]}`
         // aim the arm and draw the dotted arrow to the tile
         const arm = r.querySelector(".vg-robo-arm"), svg = r.querySelector(".vg-robo-big");
         const ptr = document.getElementById("vgPointer");
-        if (cell && arm && svg && ptr) {
+        const bot3 = r.querySelector(".vg-robo-3d");
+        botGesture("think", Math.min(4000, 400 + text.length * 55));
+        if (cell && bot3 && ptr) {
+            // 3D OuiBot: dotted arrow from the robot to the tile
+            const br = bot3.getBoundingClientRect(), cr = cell.getBoundingClientRect();
+            const cx = br.left + br.width / 2, cy = br.top + br.height * 0.45;
+            const tx = cr.left + cr.width / 2, tyy = cr.top + cr.height / 2;
+            const ang = Math.atan2(tyy - cy, tx - cx);
+            const hx = cx + Math.cos(ang) * br.width * 0.42, hy = cy + Math.sin(ang) * br.height * 0.42;
+            const dist = Math.hypot(tx - hx, tyy - hy), stop = Math.max(0, dist - Math.min(cr.width, cr.height) * 0.55);
+            const ex = hx + (tx - hx) * (stop / (dist || 1)), ey = hy + (tyy - hy) * (stop / (dist || 1));
+            ptr.innerHTML = `<defs><marker id="vgArrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ef4135"/></marker></defs>
+                <line x1="${hx - wr.left}" y1="${hy - wr.top}" x2="${ex - wr.left}" y2="${ey - wr.top}" stroke="#ef4135" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9" marker-end="url(#vgArrow)" class="vg-pointer-line"/>`;
+            ptr.classList.add("vg-pointer-on");
+            cell.classList.add("vg-target");
+        } else if (cell && arm && svg && ptr) {
             const sr = svg.getBoundingClientRect(), cr = cell.getBoundingClientRect();
             const k = sr.width / 220;                                   // svg units → pixels
             const sx = sr.left + (104 + 50) * k, sy = sr.top + (56 + 10) * k;   // shoulder on screen
@@ -734,6 +819,7 @@ Reply ONLY with: {"items":[{"i":0,"sentence":"…","answer":"…","ka":"…"}]}`
         if (!r || !r.classList.contains("vg-robo-in")) return;
         r.classList.remove("vg-robo-happy", "vg-robo-sad", "vg-robo-angry", "vg-robo-talk");
         r.classList.add("vg-robo-" + mood);
+        botGesture({ happy: "happy", sad: "shrug", angry: "wow" }[mood] || null);
     }
     function roboHide() {
         roboToken++;
@@ -1142,5 +1228,5 @@ Reply ONLY with: {"items":[{"i":0,"sentence":"…","answer":"…","ka":"…"}]}`
         if (e.key === "Escape" && root && (!G || !G.started || G.over)) close();
     });
 
-    window.VocabGame = { open, close, _isCorrect: isCorrect, _templateGap: templateGap };
+    window.VocabGame = { open, close, loadOuiBot, _isCorrect: isCorrect, _templateGap: templateGap };
 })();

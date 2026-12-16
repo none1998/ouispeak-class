@@ -121,3 +121,27 @@
 
 /* the student's own OuiBot on the picture */
 .gm-robo-img { width: 22cqw; height: auto; filter: drop-shadow(0 2.5cqw 3.5cqw rgba(0, 0, 0, 0.3)); }
+
+/* ---------- "Ma vie à Paris" thumbnail ---------- */
+.gm-thumb-mavie { background: #1b2a5e; }
+.mvt-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: transform .6s ease; }
+.gm-card:hover .mvt-art { transform: scale(1.05); }
+.mvt-win { fill: #ffcf6b; animation: mvtWin 4s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes mvtWin { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.mvt-star { animation: mvtWin 2.6s ease-in-out infinite; }
+.mvt-beacon { animation: mvtWin 1.4s ease-in-out infinite; }
+.mvt-table { position: absolute; left: 6%; bottom: 0; width: 34%; height: 22%; border-radius: 2cqw 2cqw 0 0;
+    background: linear-gradient(180deg, #8a5d43, #5a3a2a); box-shadow: 0 -1cqw 3cqw rgba(0, 0, 0, .35); }
+.mvt-cup { position: absolute; left: 22%; bottom: 70%; width: 9cqw; height: 6.5cqw; background: #fff; border-radius: 0 0 3cqw 3cqw; }
+.mvt-cup::after { content: ""; position: absolute; right: -2.4cqw; top: 1cqw; width: 2.6cqw; height: 2.6cqw; border: .9cqw solid #fff; border-left: none; border-radius: 0 2cqw 2cqw 0; }
+.mvt-cup::before { content: ""; position: absolute; left: -2cqw; right: -2cqw; bottom: -1cqw; height: 1.4cqw; border-radius: 50%; background: #e5e7eb; }
+.mvt-steam { position: absolute; bottom: 100%; left: 30%; width: 1.2cqw; height: 6cqw; border-radius: 99px; background: rgba(255, 255, 255, .55); filter: blur(.6cqw); animation: mvtSteam 2.4s ease-in-out infinite; }
+.mvt-steam + .mvt-steam { left: 62%; animation-delay: 1.1s; }
+@keyframes mvtSteam { 0% { opacity: 0; transform: translateY(1cqw) scaleY(.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-3cqw) scaleY(1.2); } }
+.mvt-croissant { position: absolute; left: 58%; bottom: 72%; width: 10cqw; height: 4.6cqw; border-radius: 50% 50% 40% 40%; background: radial-gradient(circle at 50% 30%, #f3c27a, #c9822f 70%); transform: rotate(-8deg); }
+.mvt-bubble { position: absolute; left: 30%; top: 22%; font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 3.6cqw; color: #082c55;
+    background: #fff; padding: 1.2cqw 2.6cqw; border-radius: 3cqw 3cqw 3cqw .6cqw; box-shadow: 0 1.5cqw 4cqw rgba(0, 0, 0, .3); animation: gmBob 3s ease-in-out infinite; }
+.mvt-badge { position: absolute; left: 6%; top: 10%; color: #fff; font-size: 3cqw; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    background: rgba(255, 255, 255, .16); padding: 1cqw 2.4cqw; border-radius: 99px; backdrop-filter: blur(4px); }
+.mvt-badge b { font-size: 4cqw; }
+.mvt-title { font-family: Georgia, 'Times New Roman', serif; font-style: italic; top: auto; bottom: 10%; font-size: 7cqw; }

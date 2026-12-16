@@ -27,6 +27,13 @@ const GAMES = [
             words: w.words, phrases: w.phrases, weekLabel: w.label,
             storageKey: studentCourse + "|" + w.key, course: studentCourse, week: w.num
         })
+    },
+    {
+        id: "mavie", title: "Ma vie à Paris", ka: "ჩემი ცხოვრება პარიზში", icon: "fa-solid fa-landmark",
+        desc: "30 დღე პარიზში — ყოველდღე ახალი თავი (~10 წუთი). კაფე, მეზობლები, მეგობრები და ინტრიგები. შენი არჩევანი მომავალს ცვლის!",
+        tags: ["ისტორია", "არჩევანი", "30 დღე"],
+        needsWeek: false,
+        start: () => window.MaVie ? window.MaVie.open() : alert("თამაში ვერ ჩაიტვირთა. განაახლე გვერდი.")
     }
 ];
 
@@ -124,6 +131,7 @@ async function showOwnRobot() {
 
 // the picture of a game (drawn with HTML, no image file needed)
 function thumbOf(g) {
+    if (g.id === "mavie") return thumbMaVie();
     if (g.id !== "bataille") return `<i class="${g.icon}"></i>`;
     // a little board: robot's tiles (red) at the top, yours (course colour) at the bottom, words in the middle
     const rows = [
@@ -152,6 +160,34 @@ function thumbOf(g) {
             <span class="gm-vs">VS</span>
         </span>
         <span class="gm-thumb-title">Bataille<br>de mots</span>
+        <span class="gm-thumb-play"><i class="fa-solid fa-play"></i></span>`;
+}
+
+// "Ma vie à Paris": Paris at dusk — Eiffel Tower, zinc roofs with lit windows, a café table with a steaming coffee
+function thumbMaVie() {
+    const wins = [[6, 47], [11, 50], [24, 46], [31, 49], [45, 50], [52, 46], [65, 49], [79, 47], [87, 50], [94, 48]]
+        .map(([x, y], i) => `<rect x="${x}" y="${y}" width="2.4" height="3.4" rx=".5" class="mvt-win" style="--d:${i * 0.4}s"/>`).join("");
+    return `
+        <svg class="mvt-art" viewBox="0 0 100 56.25" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+                <linearGradient id="mvtSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a5e"/><stop offset=".55" stop-color="#7a4f8f"/><stop offset="1" stop-color="#f4a173"/></linearGradient>
+                <radialGradient id="mvtSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe3a3"/><stop offset="1" stop-color="#ffe3a3" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="100" height="56.25" fill="url(#mvtSky)"/>
+            <circle cx="30" cy="44" r="16" fill="url(#mvtSun)"/>
+            ${[[12, 8], [22, 14], [40, 6], [52, 12], [88, 9], [95, 18]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".35" fill="#fff" class="mvt-star"/>`).join("")}
+            <g transform="translate(70 12) scale(.55)" fill="#16163a"><path d="M0 0 L3 0 L8 46 L15 46 L19 68 L11 68 L8 58 L-5 58 L-8 68 L-16 68 L-12 46 L-5 46 Z"/></g>
+            <circle cx="71" cy="11.5" r=".7" fill="#ffd27a" class="mvt-beacon"/>
+            <path d="M0 56.25 V44 L5 39 H13 L17 44 V39 H20 V44 L27 38 H37 L42 44 L49 39 H56 V43 L62 39 H72 L77 44 L83 39 H91 L100 44 V56.25 Z" fill="#262850"/>
+            ${wins}
+        </svg>
+        <span class="mvt-table" aria-hidden="true">
+            <span class="mvt-cup"><span class="mvt-steam"></span><span class="mvt-steam"></span></span>
+            <span class="mvt-croissant"></span>
+        </span>
+        <span class="mvt-bubble">« Bonjour ! »</span>
+        <span class="mvt-badge"><b>30</b> jours</span>
+        <span class="gm-thumb-title mvt-title">Ma vie<br>à Paris</span>
         <span class="gm-thumb-play"><i class="fa-solid fa-play"></i></span>`;
 }
 

@@ -498,7 +498,7 @@ RULES:
     const VOL = 0.5;
     let soundOn = (() => { try { return localStorage.getItem("mavie_sound") !== "off"; } catch (e) { return true; } })();
     let music = null, wantMusic = "", splitOn = false, sceneSeq = 0;
-    let actx = null, loopBufP = null, loopNode = null, loopGain = null, loopEl = null;
+    let loopEl = null;
     function fadeTo(a, v, ms, done) {
         clearInterval(a._fade);
         const from = a.volume, t0 = performance.now();
@@ -523,32 +523,18 @@ RULES:
         if (!soundOn || !SND[name]) return;
         const a = new Audio(SND[name]); a.volume = VOL; a.play().catch(() => {});
     }
-    // the split-screen music, on repeat without a gap (Web Audio), or a normal looping <audio> as a fallback
-    async function startLoop() {
-        if (!soundOn) return;
-        try {
-            actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-            if (actx.state === "suspended") await actx.resume();
-            loopBufP = loopBufP || fetch(SND.choix).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => actx.decodeAudioData(b, res, rej)));
-            const buf = await loopBufP;
-            if (!splitOn || loopNode) return;
-            const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
-            const g = actx.createGain(), t = actx.currentTime;
-            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(VOL, t + .5);
-            src.connect(g); g.connect(actx.destination); src.start();
-            loopNode = src; loopGain = g;
-        } catch (e) {
-            if (!splitOn || loopEl) return;
-            loopEl = new Audio(SND.choix); loopEl.loop = true; loopEl.volume = VOL; loopEl.play().catch(() => {});
-        }
+    // the split-screen music, on repeat. A normal <audio> (like the café music): on iPhone, Web Audio
+    // is muted when the phone is on silent mode, a normal <audio> is not. The file is 8 loops long (~1 min).
+    function startLoop() {
+        if (!soundOn || loopEl) return;
+        const a = new Audio(SND.choix);
+        a.loop = true; a.volume = 0;
+        a.play().catch(() => {});          // called right in the click → allowed on phones too
+        fadeTo(a, VOL, 500);
+        loopEl = a;
     }
     function stopLoop(ms) {
         ms = ms == null ? 900 : ms;
-        if (loopNode) {
-            const s = loopNode, g = loopGain, t = actx.currentTime; loopNode = null;
-            g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + ms / 1000);
-            setTimeout(() => { try { s.stop(); } catch (e) {} }, ms + 60);
-        }
         if (loopEl) { const a = loopEl; loopEl = null; fadeTo(a, 0, ms, () => a.pause()); }
     }
     function silence(ms) { sceneSeq++; splitOn = false; stopLoop(ms); setMusic("", ms); }

@@ -664,7 +664,7 @@ RULES:
         const metIds = Object.keys(S.CHARS).filter(k => st.met[k] && !S.CHARS[k].me);
         const nChars = Object.keys(S.CHARS).filter(k => !S.CHARS[k].me).length;
         const placeIds = S.PLACES.filter(k => st.places[k]);
-        const journal = lsGet("journal", {});
+        const journal = restoreJournal();
         const tabs = [["days", "fa-calendar-days", "დღეები", ""], ["people", "fa-users", "პერსონაჟები", metIds.length + "/" + nChars],
             ["places", "fa-map-location-dot", "ადგილები", placeIds.length + "/" + S.PLACES.length], ["journal", "fa-book", "Mon journal", Object.keys(journal).length || ""]];
         body().innerHTML = `
@@ -736,7 +736,12 @@ RULES:
                 return `<button class="mv-day ${done ? "is-done" : cur ? "is-now" : "is-off"}" data-d="${p.d}" ${done || cur ? "" : "disabled"} title="${esc(p.title)}">
                     <b>${p.d}</b><small>${done ? "✓" : cur ? "▶" : p.d > READY ? "✨" : "🔒"}</small></button>`;
             }).join("")}</div>
-            <p class="mv-muted mv-pad">✅ ${st.ok} ფრაზა · 🙊 ${st.rude} ზედმეტად თავისუფლად · ${Object.keys(st.flags).length} გადაწყვეტილება შედეგებით</p>`;
+            ${(() => {
+                const rows = [];
+                for (let d = 1; d <= (st.done || 0); d++) majorChoices(d).forEach(t => rows.push(`<li><em>დღე ${d}</em>« ${esc(t)} »</li>`));
+                return rows.length ? `<div class="mv-card mv-majors"><h3><i class="fa-solid fa-bolt"></i> ჩემი დიდი გადაწყვეტილებები</h3><ul>${rows.join("")}</ul><small class="mv-muted">ამ გადაწყვეტილებებს შესაბამისი შედეგები მოჰყვება!</small></div>` : "";
+            })()}
+            <p class="mv-muted mv-pad">✅ ${st.ok} ფრაზა · 🙊 ${st.rude} ზედმეტად თავისუფლად</p>`;
     }
     function peopleHtml(ids) {
         return `<div class="mv-grid2">${Object.keys(S.CHARS).filter(id => !S.CHARS[id].me).map(id => {
@@ -755,6 +760,28 @@ RULES:
                 <div><b>${esc(info[0])}</b><small>${esc(info[1])}</small><em>დღე ${st.places[id]}</em></div></div>`;
         }).join("")}</div>`;
     }
+    // the choices of one day (st.flags = { flag: day })
+    function dayFlags(d) { return Object.fromEntries(Object.entries(st.flags || {}).filter(([, v]) => v === d).map(([k]) => [k, 1])); }
+    // the MAJOR choices (with consequences) made on day d, as their French text
+    function majorChoices(d) {
+        const out = [];
+        (SCRIPTS[d] || []).forEach(sc => (sc.choices || []).forEach(c => {
+            if (c.consequence && c.flag && st.flags[c.flag] === d) out.push(fill(c.fr));
+        }));
+        return out;
+    }
+    // the journal of a finished written day can always be rewritten from the saved choices
+    // (it lives on the device; this brings it back on a new phone or after it was lost)
+    function restoreJournal() {
+        const journal = lsGet("journal", {});
+        let changed = false;
+        for (let d = 1; d <= (st.done || 0); d++) {
+            const fn = S["day" + d + "Journal"];
+            if (!journal[d] && typeof fn === "function") { journal[d] = fn(dayFlags(d)); changed = true; }
+        }
+        if (changed) lsSet("journal", journal);
+        return journal;
+    }
     function journalHtml(journal) {
         const days = Object.keys(journal).map(Number).sort((a, b) => a - b);
         if (!days.length) return `<p class="mv-muted mv-pad">ყოველი დღის ბოლოს აქ შენი დღიური ჩაიწერება — ფრანგულად.</p>`;
@@ -762,6 +789,7 @@ RULES:
             <article class="mv-page" id="mvJ${d}">
                 <header><span>Jour ${d}</span><h4>${esc(planOf(d).title)}</h4></header>
                 <div class="mv-page-text">${richText(journal[d])}</div>
+                ${majorChoices(d).length ? `<footer class="mv-page-choices"><b>⚡ Mes choix importants</b>${majorChoices(d).map(t => `<span>« ${esc(t)} »</span>`).join("")}</footer>` : ""}
             </article>`).join("")}</div>`;
     }
 

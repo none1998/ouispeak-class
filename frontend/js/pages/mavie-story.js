@@ -35,7 +35,15 @@ window.MAVIE_STORY = (function () {
         // Pauline doesn't know her name yet: "alias" is shown until the flag "knows" is set
         chloe: { name: "Chloé", alias: "La fille rousse", knows: "knows_chloe", role: "კაფეში დამეჯახა", faces: { normal: "img/mavie/chloe-normal.jpg", smiling: "img/mavie/chloe-smiling.jpg", doubted: "img/mavie/chloe-doubted.jpg", angry: "img/mavie/chloe-angry.jpg", crying: "img/mavie/chloe-crying.jpg", disgusted: "img/mavie/chloe-disgusted.jpg" },
             bio: "Chloé Bernard, 21, red hair, green jacket. Bumped into Pauline at the café door. Proud and prickly.",
-            look: { bg: "#e5efd9", skin: "#f3d2b8", hair: "#c2501f", style: "long", top: "#4d6b35", acc: ["freckles"] } }
+            look: { bg: "#e5efd9", skin: "#f3d2b8", hair: "#c2501f", style: "long", top: "#4d6b35", acc: ["freckles"] } },
+        // not in the story yet — shown as "???" until Pauline meets them
+        julien:   { name: "Julien Moreau",    age: 36, role: "" },
+        nicolas:  { name: "Nicolas Petit",    age: 52, role: "" },
+        antoine:  { name: "Antoine Laurent",  age: 31, role: "" },
+        philippe: { name: "Philippe Michel",  age: 64, role: "" },
+        nathalie: { name: "Nathalie Laurent", age: 51, role: "" },
+        manon:    { name: "Manon Richard",    age: 19, role: "" },
+        valerie:  { name: "Valérie Petit",    age: 46, role: "" }
     };
 
     // pictures from the teacher (frontend/img/mavie/...). Empty = the drawn picture is used.
@@ -47,7 +55,8 @@ window.MAVIE_STORY = (function () {
         home: "img/mavie/cafe-fenetre.jpg",   // the picture of the game's menu
     };
 
-    const PLACES = ["appart", "escalier", "rue", "cafe", "boulangerie", "marche", "seine", "musee", "parc", "metro", "librairie", "toit", "mairie", "soiree", "ecole", "puces"];
+    // the 10 places to discover (order = order in the menu)
+    const PLACES = ["appart", "escalier", "cafe", "rue", "boulangerie", "marche", "metro", "parc", "seine", "musee"];
     const TIMES = ["matin", "midi", "soir", "nuit"];
 
     // ---------- the days ----------
@@ -292,12 +301,6 @@ window.MAVIE_STORY = (function () {
         musee: ["Musée d'Orsay", "ძველი სადგური, დღეს — იმპრესიონისტების მუზეუმი."],
         parc: ["Le Champ-de-Mars", "მწვანე პარკი ეიფელის კოშკის ფეხთით."],
         metro: ["Métro École Militaire", "მეტროს სადგური ჩემს უბანში."],
-        librairie: ["La librairie", "პატარა წიგნის მაღაზია."],
-        toit: ["Le toit", "სახლის სახურავი, საიდანაც მთელი პარიზი ჩანს."],
-        mairie: ["La mairie du 7e", "მე-7 ოლქის მერია."],
-        soiree: ["La fête", "ფარნები, მუსიკა და მეზობლები."],
-        ecole: ["L'école", "ენების სკოლა."],
-        puces: ["Les puces", "ძველი ნივთების ბაზრობა."]
     };
 
     return { HERO, CHARS, IMAGES, PLACES, TIMES, READY, PLAN, DAY1, day1Journal, PEOPLE_KA, PLACES_KA };

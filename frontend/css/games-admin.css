@@ -1,0 +1,36 @@
+/* games-admin.html — uses the admin + payments-admin look */
+#gaCourse { font: inherit; padding: 0.5rem 0.7rem; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+.ga-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+.ga-tab { border: none; cursor: pointer; font: inherit; font-weight: 600; padding: 0.6rem 1rem; border-radius: 12px; background: #fff; color: #475569;
+    box-shadow: 0 0 0 1px #e2e8f0; display: inline-flex; align-items: center; gap: 8px; }
+.ga-tab:hover { color: #0055a5; }
+.ga-tab.is-on { background: #082c55; color: #fff; box-shadow: none; }
+.ga-legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 0.9rem 0 0.2rem; font-size: 0.8rem; color: var(--muted); }
+.ga-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ga-name b { display: block; }
+.ga-name small { color: var(--muted); font-size: 0.78rem; }
+.ga-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ga-chip { min-width: 30px; height: 28px; padding: 0 6px; box-sizing: border-box; border-radius: 8px; display: inline-grid; place-items: center;
+    font-size: 0.78rem; font-weight: 700; background: #f1f5f9; color: #94a3b8; position: relative; cursor: default; }
+.ga-chip.is-played { background: #dbeafe; color: #1e40af; }
+.ga-chip.is-won { background: #dcfce7; color: #166534; }
+.ga-chip.is-expert { background: #fef3c7; color: #92400e; box-shadow: inset 0 0 0 1.5px #f59e0b; }
+.ga-chip.is-done { background: #dcfce7; color: #166534; }
+.ga-chip.is-soon { background: #fff; color: #cbd5e1; box-shadow: inset 0 0 0 1px #eef2f7; }
+.ga-chip.is-legend { min-width: 18px; height: 18px; }
+.ga-num { font-weight: 700; color: #082c55; }
+.ga-none { color: #cbd5e1; }
+.ga-dec { display: flex; flex-direction: column; gap: 4px; }
+.ga-dec span { font-size: 0.85rem; }
+.ga-dec em { font-style: normal; font-size: 0.72rem; font-weight: 700; color: #fff; background: #082c55; border-radius: 6px; padding: 1px 6px; margin-right: 6px; }
+.ga-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 1rem; }
+.ga-q { background: #f8fafc; border-radius: 14px; padding: 0.9rem 1rem; }
+.ga-q h3 { margin: 0 0 0.6rem; font-size: 0.9rem; color: #082c55; }
+.ga-q h3 small { display: block; font-weight: 500; color: var(--muted); margin-top: 2px; }
+.ga-opt { margin-bottom: 0.55rem; }
+.ga-opt div { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; }
+.ga-opt div b { white-space: nowrap; }
+.ga-bar { height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden; margin-top: 4px; }
+.ga-bar i { display: block; height: 100%; background: linear-gradient(90deg, #0055a5, #3b82f6); border-radius: 99px; }
+.ga-opt small { color: var(--muted); font-size: 0.75rem; }
+.ga-note { color: var(--muted); font-size: 0.82rem; margin: 0.8rem 0 0; }

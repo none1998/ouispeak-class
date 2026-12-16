@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OuiSpeak Admin - Games</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/payments-admin.css">
+    <link rel="stylesheet" href="css/games-admin.css">
+</head>
+<body class="pa-body">
+    <div class="pa-wrap">
+        <div class="pa-head">
+            <div>
+                <a class="pa-back" href="admin.html"><i class="fa-solid fa-arrow-left"></i> Admin</a>
+                <h1>Games</h1>
+            </div>
+            <div class="pa-tools">
+                <select id="gaCourse"><option value="">All courses</option></select>
+                <input type="search" id="gaSearch" placeholder="Search a student…">
+                <label class="pa-check"><input type="checkbox" id="gaInactive"> show inactive</label>
+            </div>
+        </div>
+
+        <div class="pa-msg" id="gaMsg" hidden></div>
+
+        <nav class="ga-tabs" id="gaTabs" hidden>
+            <button class="ga-tab is-on" data-tab="vocab"><i class="fa-solid fa-gamepad"></i> Word game</button>
+            <button class="ga-tab" data-tab="days"><i class="fa-solid fa-book-open"></i> Ma vie à Paris — chapters</button>
+            <button class="ga-tab" data-tab="choices"><i class="fa-solid fa-code-branch"></i> Ma vie à Paris — major choices</button>
+        </nav>
+
+        <section class="pa-card" id="gaCard" hidden>
+            <div class="pa-stats" id="gaStats"></div>
+            <div class="ga-legend" id="gaLegend"></div>
+            <div class="table-scroll" id="gaBody"></div>
+        </section>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/admin-2fa.js"></script>
+    <script src="js/pages/mavie-story.js"></script>
+    <script src="js/pages/games-admin.js"></script>
+</body>
+</html>

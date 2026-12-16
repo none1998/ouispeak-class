@@ -1154,6 +1154,10 @@ Reply ONLY with: {"items":[{"i":0,"sentence":"…","answer":"…","ka":"…"}]}`
             if (result === "win") ouiTrack("game_win");
             if (G.answered >= 8 && G.correct === G.answered) ouiTrack("game_perfect");
         }
+        // admin statistics: who played which week (games-admin.html)
+        if (canUseApi()) {
+            api("/api/games/played", { method: "POST", body: JSON.stringify({ game: "vocab", item: G.opts.week, win: result === "win", score: y }) }).catch(() => {});
+        }
         const head = { win: "გაიმარჯვე! 🎉", lose: "ამჯერად რობომ მოიგო", draw: "ფრე!" }[result];
         roboHide();
         body().innerHTML = `

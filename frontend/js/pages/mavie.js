@@ -1050,6 +1050,11 @@ RULES:
         run = null; lsDel("run");
         await saveState(true);
         if (typeof window.ouiTrack === "function") { try { window.ouiTrack("game", "mavie-" + day); } catch (e) {} }
+        // admin statistics: this day is finished + its major choices (with consequences)
+        if (typeof api === "function") {
+            const decisions = r.log.filter(l => l.conseq && l.flag).map(l => l.flag);
+            api("/api/games/played", { method: "POST", body: JSON.stringify({ game: "mavie", item: day, decisions }) }).catch(() => {});
+        }
         // write tomorrow's morning already (so it opens instantly)
         if (day < DAYS) prefetch(day + 1);
         renderSummary(day, r, journal[day]);

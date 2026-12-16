@@ -72,7 +72,9 @@
     function freshState() { return { v: 2, day: 1, last: "", flags: {}, rel: {}, ok: 0, rude: 0, g: "f", met: {}, places: {}, done: 0, started: false }; }
     async function loadState() {
         const { data } = await _supabase.auth.getSession();
-        const user = data && data.session && data.session.user;
+        let user = data && data.session && data.session.user;
+        // the latest copy from the server (the copy inside the session on this device can be old)
+        try { const { data: fresh } = await _supabase.auth.getUser(); if (fresh && fresh.user) user = fresh.user; } catch (e) {}
         uid = user ? user.id : "guest";
         const remote = (user && user.user_metadata && user.user_metadata.mavie) || null;
         const local = lsGet("state", null);
@@ -88,14 +90,29 @@
         st.places = st.places || {}; st.met = st.met || {};
         // test switches (own account only)
         const q = new URLSearchParams(location.search).get("mavie");
-        if (q === "reset") { st = freshState(); lsDel("run"); lsSet("journal", {}); lsSet("recap", {}); await saveState(true); }
+        if (q === "reset") { st = freshState(); allowLess = true; lsDel("run"); lsSet("journal", {}); lsSet("recap", {}); await saveState(true); }
         lsDel("run");   // half-played days saved by the older version are forgotten
     }
     let remoteTimer = null;
+    let allowLess = false;   // true only for a real restart ("Supprimer")
     async function saveState(now) {
         lsSet("state", st);
         const push = async () => {
-            try { await _supabase.auth.updateUser({ data: { mavie: st } }); } catch (e) { /* device copy is enough */ }
+            try {
+                if (uid === "guest") return;
+                if (!allowLess) {
+                    // the account already has MORE progress (another device)? keep it, don't erase it
+                    const { data: fresh } = await _supabase.auth.getUser();
+                    const remote = fresh && fresh.user && fresh.user.user_metadata && fresh.user.user_metadata.mavie;
+                    if (remote && remote.v === 2 && (remote.done || 0) > (st.done || 0)) {
+                        st = Object.assign(freshState(), remote);
+                        lsSet("state", st);
+                        return;
+                    }
+                }
+                allowLess = false;
+                await _supabase.auth.updateUser({ data: { mavie: st } });
+            } catch (e) { /* device copy is enough */ }
         };
         clearTimeout(remoteTimer);
         if (now) await push(); else remoteTimer = setTimeout(push, 1500);
@@ -702,7 +719,7 @@ RULES:
         yes.onclick = async () => {
             if (!ok()) return;
             yes.disabled = true;
-            st = freshState(); run = null;
+            st = freshState(); run = null; allowLess = true;
             lsDel("run"); lsSet("journal", {}); lsSet("recap", {});
             for (let d = 1; d <= DAYS; d++) for (let p = 0; p < PARTS; p++) lsDel("script|" + d + "|" + p);
             await saveState(true);

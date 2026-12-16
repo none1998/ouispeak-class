@@ -83,6 +83,7 @@
         // test switches (own account only)
         const q = new URLSearchParams(location.search).get("mavie");
         if (q === "reset") { st = freshState(); lsDel("run"); lsSet("journal", {}); lsSet("recap", {}); await saveState(true); }
+        lsDel("run");   // half-played days saved by the older version are forgotten
     }
     let remoteTimer = null;
     async function saveState(now) {
@@ -593,12 +594,12 @@ RULES:
         $("#mvClose", root).onclick = close;
         $("#mvSound", root).onclick = toggleSound;
         $("#mvEye", root).onclick = () => root.classList.toggle("mv-clean");
-        root.addEventListener("click", e => { if (root.classList.contains("mv-clean") && e.target.closest(".mv-stage")) root.classList.remove("mv-clean"); });
+        root.addEventListener("click", e => { if (root && root.classList.contains("mv-clean") && e.target.closest(".mv-stage")) root.classList.remove("mv-clean"); });
         soundIcon();
         $("#mvHome", root).onclick = () => { saveRun(); renderHome(); };
         root.addEventListener("click", e => {
             const sp = e.target.closest("[data-say]");
-            if (sp) { e.stopPropagation(); say(sp.getAttribute("data-say")); }
+            if (sp) e.stopPropagation();
         });
         loadState().then(() => {
             if (!st.started) renderIntro(); else renderHome();
@@ -607,8 +608,7 @@ RULES:
     function close() {
         clearTimeout(majorTimer);
         silence(0);
-        try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
-        saveRun();
+        run = null;   // closing the game = the unfinished day starts again next time
         if (root) root.remove();
         root = null;
         document.body.classList.remove("mv-lock");
@@ -651,8 +651,7 @@ RULES:
         const finished = st.done >= DAYS;
         const soon = !finished && st.day > READY;
         const plan = planOf(Math.min(st.day, DAYS));
-        const saved = lsGet("run", null);
-        const resume = saved && saved.day === st.day && saved.pos + saved.part > 0;
+        const resume = run && run.day === st.day && run.pos + run.part > 0;
         const metIds = Object.keys(S.CHARS).filter(k => st.met[k] && !S.CHARS[k].me);
         const nChars = Object.keys(S.CHARS).filter(k => !S.CHARS[k].me).length;
         const placeIds = S.PLACES.filter(k => st.places[k]);
@@ -758,14 +757,15 @@ RULES:
     }
 
     // ---------- playing a day ----------
-    function newRun(day) { return { day, part: 0, pos: 0, flags: {}, rel: {}, ok: 0, rude: 0, log: [], met: {} }; }
-    function saveRun() { if (run) lsSet("run", run); }
+    function newRun(day) { return { day, part: 0, pos: 0, flags: {}, rel: {}, ok: 0, rude: 0, log: [], met: {}, places: {} }; }
+    // an unfinished day is NOT saved: it stays only in memory while the game is open
+    // (menu → back continues; closing the game or reloading the page starts the day again)
+    function saveRun() {}
     function has(flag) { return !!(st.flags[flag] || (run && run.flags[flag])); }
     function visible(s) { return (!s.requires || has(s.requires)) && (!s.unless || !has(s.unless)); }
 
     async function playDay(day) {
-        const saved = lsGet("run", null);
-        run = saved && saved.day === day ? saved : newRun(day);
+        run = run && run.day === day ? run : newRun(day);
         $("#mvHome", root).hidden = false;
         if (day > READY) return renderHome();
         $("#mvSub", root).textContent = `დღე ${day} · ${planOf(day).title}`;
@@ -809,7 +809,7 @@ RULES:
         return `<div class="mv-line ${me ? "mv-me" : ""} ${cls || ""}" data-who="${esc(l.who)}" data-mood="${esc(l.mood || "normal")}">
             <span class="mv-line-face">${portrait(l.who, name, l.mood)}</span>
             <div class="mv-bubble"><b class="mv-who">${esc(name)}</b>
-                <p class="mv-fr">« ${esc(fill(l.fr))} » <button class="mv-say" data-say="${esc(fill(l.fr))}" title="მოსმენა"><i class="fa-solid fa-volume-high"></i></button></p>
+                <p class="mv-fr">« ${esc(fill(l.fr))} » </p>
 </div></div>`;
     }
     function renderScene(s, part) {
@@ -820,9 +820,9 @@ RULES:
         const cast = speakers.filter(w => !S.CHARS[w].me).slice(0, 2);
         const heroOn = !!S.CHARS.pauline && (speakers.some(w => S.CHARS[w].me) || (s.choices || []).some(c => !c.action));
         const firstMood = w => ((s.lines || []).find(l => l.who === w) || {}).mood || "normal";
-        cast.forEach(w => { run.met[w] = 1; st.met[w] = 1; });
-        (s.lines || []).forEach(l => { if (S.CHARS[l.who] && !S.CHARS[l.who].me) { run.met[l.who] = 1; st.met[l.who] = 1; } });
-        if (!st.places[s.place]) { st.places[s.place] = run.day; saveState(); }
+        cast.forEach(w => { run.met[w] = 1; });
+        (s.lines || []).forEach(l => { if (S.CHARS[l.who] && !S.CHARS[l.who].me) run.met[l.who] = 1; });
+        run.places = run.places || {}; run.places[s.place] = 1;
         const script = SCRIPTS[day];
         const totalScenes = script ? script.filter(x => !x.alt).length : PARTS * 5;
         const idx = script ? script.slice(0, run.pos + 1).filter(x => !x.alt).length : run.part * 5 + run.pos + 1;
@@ -869,8 +869,6 @@ RULES:
             }
             const items = [...root.querySelectorAll(".mv-scene .mv-hide")].filter(el => !el.closest(".mv-choicebox.is-major"));
             items.forEach((el, k) => setTimeout(() => showItem(el), 250 + k * 380));
-            const first = (s.lines || [])[0];
-            if (first && st.voice) setTimeout(() => say(fill(first.fr)), 600);
         };
         const typer = setInterval(() => {
             if (!root || done) return clearInterval(typer);
@@ -975,7 +973,7 @@ RULES:
             : lineHtml({ who: "pauline", fr: c.fr, mood: c.mood }, "mv-reply mv-hide");
         const tip = c.type === "rude" ? `
             <div class="mv-tip mv-tip-rude mv-hide"><b>🙊 ზედმეტად თავისუფლად</b>
-                ${c.fix ? `<p>სწორად: <span class="mv-fix">« ${esc(fill(c.fix))} »</span> <button class="mv-say" data-say="${esc(fill(c.fix))}"><i class="fa-solid fa-volume-high"></i></button></p>` : ""}
+                ${c.fix ? `<p>სწორად: <span class="mv-fix">« ${esc(fill(c.fix))} »</span></p>` : ""}
                 ${c.note ? `<p class="mv-note">${esc(c.note)}</p>` : ""}</div>` : "";
         $("#mvResult", root).innerHTML = `
             ${picked}
@@ -1039,6 +1037,7 @@ RULES:
         Object.keys(run.flags).forEach(f => { st.flags[f] = day; });
         Object.entries(run.rel).forEach(([k, v]) => { st.rel[k] = clamp((st.rel[k] || 0) + v, -10, 10); });
         Object.keys(run.met).forEach(k => { st.met[k] = 1; });
+        Object.keys(run.places || {}).forEach(k => { if (!st.places[k]) st.places[k] = day; });
         st.ok += run.ok; st.rude += run.rude;
         st.done = Math.max(st.done, day);
         st.last = todayKey();

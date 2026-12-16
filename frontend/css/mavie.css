@@ -599,8 +599,8 @@ button.mv-person:hover { box-shadow: 0 0 0 2px #dbe4f0; }
 .mv-reflect-text p.is-in { animation: mvThought 5s ease both; }
 @keyframes mvThought {
     0% { opacity: 0; transform: translateY(12px); filter: blur(6px); }
-    20% { opacity: 1; transform: none; filter: blur(0); }
-    80% { opacity: 1; transform: none; filter: blur(0); }
+    12% { opacity: 1; transform: none; filter: blur(0); }
+    88% { opacity: 1; transform: none; filter: blur(0); }
     100% { opacity: 0; transform: translateY(-10px); filter: blur(6px); }
 }
 .mv-reflect-x { position: absolute; top: 16px; right: 16px; width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer; font-size: 1.2rem;

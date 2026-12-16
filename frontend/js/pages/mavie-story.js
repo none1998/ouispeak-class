@@ -9,7 +9,7 @@
 //   lines [{who, fr}], choices [{fr, action?, replies:[{who, fr}], think?, after?, flag?, consequence?, rel?}],
 //   music: "cozy" = the cozy café music starts (and keeps playing in the next scenes) · music: "stop" = it stops
 //   sfx: "sonnette" = the door bell (with music: "stop" the music ends softly just after the bell)
-//   choice.reflect = { image, music: "cozy", thoughts: [short thoughts in French] } = a quiet moment of about 1 minute
+//   choice.reflect = { image, music: "cozy", thoughts: [short thoughts in French], slot?: ms per thought (10500) } = a quiet moment of about 1 minute
 //   major: true = a BIG choice: the screen splits in two (choice: icon = Font Awesome name, img = its picture)
 //   requires / unless (flag) = alternative versions, alt: true = alternative of the scene before (not counted twice)
 // "who": "pauline" = the heroine herself (her bubble is on the right).
@@ -227,13 +227,10 @@ window.MAVIE_STORY = (function () {
               reflect: { image: "img/mavie/cafe-lecture.jpg", music: "cozy", thoughts: [
                 "Quel livre passionnant… je n'arrive plus à m'arrêter.",
                 "Je n'aurais jamais imaginé que l'histoire se développe comme ça.",
-                "L'héroïne me ressemble un peu : elle aussi recommence tout à zéro.",
                 "Parfois, un livre arrive juste au moment où on en a besoin.",
                 "L'odeur du café, le bruit des pages, une musique douce… c'est parfait.",
-                "Je me demande où l'auteur a trouvé cette idée.",
                 "Ce chapitre, on dirait qu'il parle de moi.",
                 "Ce pain au chocolat est exactement comme il doit être à Paris.",
-                "Je crois que je viendrai souvent lire dans ce café.",
                 "Encore un chapitre… et après, je range mes cartons.",
                 "Bon… les cartons peuvent encore attendre un peu."
               ] } },
@@ -244,11 +241,8 @@ window.MAVIE_STORY = (function () {
                 "Il pleut… mais Paris est belle, même sous la pluie.",
                 "Au loin, la tour Eiffel. Je n'arrive pas encore à croire que j'habite ici.",
                 "Les gens se pressent sous leurs parapluies… moi, je ne suis pas pressée.",
-                "Cette musique va parfaitement avec mon humeur.",
-                "Une nouvelle ville, de nouveaux voisins, une nouvelle vie…",
                 "Madame Robert est curieuse, mais je crois que ce sera une bonne voisine.",
                 "Et cette fille rousse… je me demande qui elle est.",
-                "Un jour, j'irai aussi dans le petit bistro au coin de la rue.",
                 "Parfois, regarder par la fenêtre suffit pour être heureuse."
               ] } }
           ] },

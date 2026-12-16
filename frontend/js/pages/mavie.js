@@ -994,8 +994,9 @@ RULES:
     function openReflect(r) {
         const win = $(".mv-window", root);
         const thoughts = (r.thoughts || []).map(fill);
-        const total = (r.seconds || 60) * 1000;
-        const slot = Math.max(4200, (total - 1600) / Math.max(1, thoughts.length));
+        // each thought stays about 10 seconds on the screen (enough time to read it calmly)
+        const slot = r.slot || 10500;
+        const total = 1600 + thoughts.length * slot;
         const el = document.createElement("div");
         el.className = "mv-reflect";
         el.innerHTML = `

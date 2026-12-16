@@ -697,3 +697,9 @@ button.mv-person:hover { box-shadow: inset 0 0 0 1px rgba(245, 197, 107, .5); }
 .mv-panel .mv-hide:not(.mv-show) { display: none !important; }
 .mv-panel .mv-hide.mv-show { opacity: 1; transform: none; animation: mvItemIn .45s ease both; }
 @keyframes mvItemIn { from { opacity: 0; transform: translateY(10px); } }
+
+/* relationship hearts (icons, so the empty ones really look empty on iPhone too) */
+.mv-hearts { display: inline-flex; align-items: center; gap: 3px; font-size: .8rem; letter-spacing: 0; }
+.mv-hearts .mv-h-on { color: #f43f5e; filter: drop-shadow(0 0 4px rgba(244, 63, 94, .45)); }
+.mv-hearts .mv-h-off { color: rgba(255, 255, 255, .16); }
+.mv-hearts .mv-h-n { margin-left: 6px; font-size: .72rem; font-weight: 700; color: #94a3b8; }

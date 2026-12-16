@@ -56,7 +56,13 @@
     function richText(t) {
         return String(t || "").split(/\n\s*\n/).map(p => "<p>" + esc(p.trim()).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>") + "</p>").join("");
     }
-    function hearts(v) { const n = clamp(Math.round(((v || 0) + 2) / 2), 0, 5); return "❤".repeat(n) + "<span class=\"mv-h-off\">" + "❤".repeat(5 - n) + "</span>"; }
+    // relationship: a new person starts at 2 hearts, each +1 / -1 adds or removes a heart (0 to 5).
+    // Drawn with icons (an ❤ emoji is always red on iPhone, so the "empty" hearts looked full).
+    function hearts(v) {
+        const n = clamp(2 + Math.round(v || 0), 0, 5);
+        return Array.from({ length: 5 }, (_, i) => `<i class="fa-solid fa-heart mv-h ${i < n ? "mv-h-on" : "mv-h-off"}"></i>`).join("") +
+            `<span class="mv-h-n">${n}/5</span>`;
+    }
     function levelOf(course) {
         const c = String(course || "").toUpperCase();
         return c.includes("B1") ? "B1" : c.includes("A1") ? "A1" : "A2";

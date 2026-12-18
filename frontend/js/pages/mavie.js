@@ -1131,6 +1131,7 @@ RULES:
             ${faceOf ? `<div class="mv-karaoke-face"><img id="mvKFace" src="${esc(faceOf("smiling"))}" alt=""></div>` : ""}
             ${timing ? "" : `<div class="mv-karaoke-score" id="mvKScore" hidden>🎯 <b>0</b> / <span>0</span></div>
             <div class="mv-karaoke-fb" id="mvKFb"></div>
+            <div class="mv-karaoke-cue" id="mvKCue" aria-hidden="true"><span>👆</span><b>MAINTENANT !</b></div>
             <div class="mv-karaoke-hint" id="mvKHint" hidden>👆 დააჭირე ეკრანს (ან SPACE-ს) ზუსტად მაშინ, როცა ახალი სტრიქონი იწყება!</div>`}
             <div class="mv-karaoke-lines" id="mvKLines"></div>
             ${timing ? `<div class="mv-karaoke-timing">⏱ SPACE / click = ახალი სტრიქონის დასაწყისი</div>` : ""}
@@ -1146,7 +1147,14 @@ RULES:
         const judged = [];               // per line: "perfect" | "good" | "early" | "late" | "miss"
         let hits = 0, fbTimer = 0;
         const fbEl = $("#mvKFb", el), scoreEl = $("#mvKScore", el), hintEl = $("#mvKHint", el);
-        const FB = { perfect: "✨ Parfait !", good: "👍 Bien !", early: "⏪ Trop tôt !", late: "⏩ Trop tard !", miss: "❌ Raté !" };
+        const FB = { perfect: "✨ Parfait !", good: "👍 Bien !", early: "⏪ Trop tôt !", late: "⏩ Trop tard !", miss: "❌ Raté !", retry: "⏪ Trop tôt ! Réessaie…" };
+        const triedEarly = [];
+        function feedback(how) {
+            if (!fbEl) return;
+            fbEl.textContent = FB[how]; fbEl.className = "mv-karaoke-fb is-" + how;
+            void fbEl.offsetWidth; fbEl.classList.add("is-on");
+            clearTimeout(fbTimer); fbTimer = setTimeout(() => fbEl.classList.remove("is-on"), 900);
+        }
         function judge(k, how) {
             if (judged[k]) return;
             judged[k] = how;
@@ -1154,11 +1162,7 @@ RULES:
             const pEl = box.querySelector(`p[data-i="${k}"]`);
             if (pEl) pEl.dataset.judge = how;
             if (scoreEl) { scoreEl.hidden = false; $("b", scoreEl).textContent = hits; $("span", scoreEl).textContent = lines.length; }
-            if (fbEl) {
-                fbEl.textContent = FB[how]; fbEl.className = "mv-karaoke-fb is-" + how;
-                void fbEl.offsetWidth; fbEl.classList.add("is-on");
-                clearTimeout(fbTimer); fbTimer = setTimeout(() => fbEl.classList.remove("is-on"), 900);
-            }
+            feedback(how);
         }
         function tap() {
             if (timing || !lines.length || ended) return;
@@ -1167,13 +1171,21 @@ RULES:
             const k = lines.findIndex((l, i) => !judged[i] && l.t + 1.2 >= c);   // the next line not judged yet
             if (k < 0) return;
             const diff = c - lines[k].t;
-            judge(k, Math.abs(diff) <= 0.35 ? "perfect" : Math.abs(diff) <= 0.7 ? "good" : diff < 0 ? "early" : "late");
+            if (diff < -0.7) {
+                // too early: the line turns red for now… but you can still catch it with another tap
+                triedEarly[k] = true;
+                const pEl = box.querySelector(`p[data-i="${k}"]`);
+                if (pEl) pEl.dataset.judge = "early";
+                feedback("retry");
+                return;
+            }
+            judge(k, Math.abs(diff) <= 0.35 ? "perfect" : Math.abs(diff) <= 0.7 ? "good" : "late");
         }
         const words = l => l.text.split(/\s+/);
         function drawPage(p) {
             page = p;
             const slice = lines.slice(p * 4, p * 4 + 4);
-            box.innerHTML = slice.map((l, k) => `<p data-i="${p * 4 + k}" ${judged[p * 4 + k] ? `data-judge="${judged[p * 4 + k]}"` : ""}>${words(l).map(w => `<span>${esc(w)}</span>`).join(" ")}</p>`).join("");
+            box.innerHTML = slice.map((l, k) => `<p data-i="${p * 4 + k}" ${judged[p * 4 + k] || triedEarly[p * 4 + k] ? `data-judge="${judged[p * 4 + k] || "early"}"` : ""}>${words(l).map(w => `<span>${esc(w)}</span>`).join(" ")}</p>`).join("");
         }
         function tick() {
             if (ended) return;
@@ -1185,7 +1197,10 @@ RULES:
                 const p = Math.max(0, Math.floor(Math.max(i, 0) / 4));
                 if (p !== page) drawPage(p);
                 // lines nobody tapped → missed
-                lines.forEach((l, k) => { if (!judged[k] && t > l.t + 1.2) judge(k, "miss"); });
+                lines.forEach((l, k) => { if (!judged[k] && t > l.t + 1.2) judge(k, triedEarly[k] ? "early" : "miss"); });
+                // the signal: tap NOW (from a little before the line until the end of its window)
+                const cue = $("#mvKCue", el);
+                if (cue) cue.classList.toggle("is-on", lines.some((l, k) => !judged[k] && t >= l.t - 0.45 && t <= l.t + 0.7));
                 // a new line: the singer changes expression
                 if (i !== lastLine) {
                     lastLine = i;
@@ -1226,22 +1241,44 @@ RULES:
             if (!timing && lines.length && played) {
                 const pct = Math.round(hits / lines.length * 100);
                 const stars = pct >= 85 ? "⭐⭐⭐" : pct >= 55 ? "⭐⭐" : pct >= 25 ? "⭐" : "🎤";
+                const bestKey = "karaoke-best|" + song.audio;
+                const before = lsGet(bestKey, 0), isBest = hits > before;
+                if (isBest) lsSet(bestKey, hits);
                 const card = document.createElement("div");
                 card.className = "mv-karaoke-result";
-                card.innerHTML = `<div><span>${stars}</span><b>${hits} / ${lines.length}</b><small>${pct >= 85 ? "Bravo, quel rythme !" : pct >= 55 ? "Très bien !" : "Continue, tu vas y arriver !"}</small></div>`;
+                card.innerHTML = `<div><span>${stars}</span><b>${hits} / ${lines.length}</b>
+                    <small>${pct >= 85 ? "Bravo, quel rythme !" : pct >= 55 ? "Très bien !" : "Continue, tu vas y arriver !"}</small>
+                    <em>${isBest ? "🏆 Nouveau record !" : `🏆 Meilleur score : ${before} / ${lines.length}`}</em>
+                    <div class="mv-karaoke-btns">
+                        <button class="mv-btn mv-btn-ghost" id="mvKAgain"><i class="fa-solid fa-rotate-right"></i> Rechanter</button>
+                        <button class="mv-btn" id="mvKGoOn">გაგრძელება <i class="fa-solid fa-arrow-right"></i></button>
+                    </div></div>`;
                 el.appendChild(card);
-                setTimeout(() => { el.classList.add("is-out"); setTimeout(() => { el.remove(); if (root) done && done(); }, 1100); }, 2600);
+                $("#mvKGoOn", card).onclick = () => { el.classList.add("is-out"); setTimeout(() => { el.remove(); if (root) done && done(); }, 1100); };
+                $("#mvKAgain", card).onclick = () => { card.remove(); restart(); };
                 return;
             }
             el.classList.add("is-out");
             setTimeout(() => { el.remove(); if (root) done && done(); }, 1100);
         }
+        function restart() {
+            judged.length = 0; triedEarly.length = 0; hits = 0; lastLine = -2; page = -1; ended = false;
+            if (scoreEl) { scoreEl.hidden = true; $("b", scoreEl).textContent = 0; }
+            clearInterval(audio._fade);
+            audio.currentTime = 0;
+            audio.volume = soundOn ? Math.min(1, VOL + 0.2) : 0;
+            audio.play().catch(() => {});
+            if (lines.length) drawPage(0);
+            raf = requestAnimationFrame(tick);
+        }
         $("#mvKX", el).onclick = e => { e.stopPropagation(); finish(); };
         if (!timing) {
-            el.addEventListener("pointerdown", e => { if (!e.target.closest(".mv-reflect-x")) tap(); });
-            const key = e => { if (e.code === "Space" && !ended) { e.preventDefault(); tap(); } };
+            el.addEventListener("pointerdown", e => { if (!e.target.closest(".mv-reflect-x, .mv-karaoke-result")) tap(); });
+            const key = e => {
+                if (!el.isConnected) return document.removeEventListener("keydown", key);   // the song screen is closed
+                if (e.code === "Space" && !ended) { e.preventDefault(); tap(); }
+            };
             document.addEventListener("keydown", key);
-            audio.addEventListener("pause", () => document.removeEventListener("keydown", key));
         }
         audio.addEventListener("ended", finish);
         if (timing) {

@@ -174,26 +174,26 @@ function renderDays(list) {
     const maxDay = Math.max(ready, ...list.flatMap(s => Object.keys(s.days).map(Number)));
     const anyDone = list.filter(s => Object.keys(s.days).length);
     const counts = Array.from({ length: maxDay }, (_, i) => list.filter(s => s.days[i + 1]).length);
-    stats([[`${anyDone.length} / ${list.length}`, "finished at least 1 day"],
-        ...counts.map((n, i) => [`${n}`, `finished day ${i + 1}`]),
-        [list.length - anyDone.length, "no day finished yet", list.length - anyDone.length ? "is-due" : ""]]);
+    stats([[`${anyDone.length} / ${list.length}`, "finished at least 1 episode"],
+        ...counts.map((n, i) => [`${n}`, `finished episode ${i + 1}`]),
+        [list.length - anyDone.length, "no episode finished yet", list.length - anyDone.length ? "is-due" : ""]]);
     $("gaLegend").innerHTML = `
-        <span><i class="ga-chip is-legend is-done"></i> day finished</span>
+        <span><i class="ga-chip is-legend is-done"></i> episode finished</span>
         <span><i class="ga-chip is-legend"></i> not finished</span>
-        <span>Playable now: day 1${ready > 1 ? "–" + ready : ""} (of 30)</span>`;
+        <span>Playable now: episode 1${ready > 1 ? "–" + ready : ""} (of 30)</span>`;
     const rows = list.map(s => {
         const days = Array.from({ length: maxDay }, (_, i) => {
             const d = i + 1, x = s.days[d];
-            return x ? `<span class="ga-chip is-done" title="${esc("Day " + d + " finished" + (x.at ? " — " + shortDate(x.at) : ""))}">${d}</span>`
-                     : `<span class="ga-chip" title="Day ${d}: not finished">${d}</span>`;
+            return x ? `<span class="ga-chip is-done" title="${esc("Episode " + d + " finished" + (x.at ? " — " + shortDate(x.at) : ""))}">${d}</span>`
+                     : `<span class="ga-chip" title="Episode ${d}: not finished">${d}</span>`;
         }).join("");
         const n = Object.keys(s.days).length;
         return `<tr>${nameCell(s)}<td><div class="ga-chips">${days}</div></td>
             <td class="ga-num">${n || '<span class="ga-none">0</span>'}</td><td>${s.lastMavie ? shortDate(s.lastMavie) : '<span class="ga-none">—</span>'}</td></tr>`;
     }).join("");
-    $("gaBody").innerHTML = `<table class="pa-table"><thead><tr><th>Student</th><th>Days (chapters) finished</th><th>Total</th><th>Last finished</th></tr></thead>
+    $("gaBody").innerHTML = `<table class="pa-table"><thead><tr><th>Student</th><th>Episodes finished</th><th>Total</th><th>Last finished</th></tr></thead>
         <tbody>${rows || `<tr><td colspan="4" class="muted">No students.</td></tr>`}</tbody></table>
-        <p class="ga-note"><i class="fa-solid fa-circle-info"></i> A day counts only when the student reaches the end of it (the game doesn't save half days).</p>`;
+        <p class="ga-note"><i class="fa-solid fa-circle-info"></i> An episode counts only when the student reaches its end (the game doesn't save half episodes).</p>`;
 }
 
 // ---------- 3. Ma vie à Paris: major choices ----------
@@ -206,7 +206,7 @@ function renderChoices(list) {
     const cards = qs.map(q => {
         const answered = q.options.map(o => ({ o, who: list.filter(s => s.decisions[o.flag] != null) }));
         const total = answered.reduce((n, a) => n + a.who.length, 0);
-        return `<div class="ga-q"><h3>Day ${q.day}${q.major ? " · ⚡ split screen" : ""}<small>${esc(q.text)}</small></h3>
+        return `<div class="ga-q"><h3>Episode ${q.day}${q.major ? " · ⚡ split screen" : ""}<small>${esc(q.text)}</small></h3>
             ${answered.map(a => `<div class="ga-opt">
                 <div><span>« ${esc(a.o.fr)} »</span><b>${a.who.length} · ${pct(a.who.length, total)}%</b></div>
                 <div class="ga-bar"><i style="width:${pct(a.who.length, total)}%"></i></div>
@@ -216,7 +216,7 @@ function renderChoices(list) {
     const rows = list.map(s => {
         const decs = Object.entries(s.decisions).filter(([f]) => byFlag[f]).sort((a, b) => a[1] - b[1]);
         return `<tr>${nameCell(s)}<td>${decs.length
-            ? `<div class="ga-dec">${decs.map(([f, d]) => `<span><em>Day ${d}</em>« ${esc(byFlag[f].fr)} »</span>`).join("")}</div>`
+            ? `<div class="ga-dec">${decs.map(([f, d]) => `<span><em>Ep. ${d}</em>« ${esc(byFlag[f].fr)} »</span>`).join("")}</div>`
             : '<span class="ga-none">no major choice yet</span>'}</td></tr>`;
     }).join("");
     $("gaBody").innerHTML = `

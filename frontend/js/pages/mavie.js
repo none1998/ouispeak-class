@@ -21,9 +21,15 @@
     const CHATGPT_MODELS = ["gpt-6-luna", "gpt-4.1-mini"];
     const DAYS = 30, PARTS = 3;
     const READY = S.READY || 1;                       // days written so far
-    const SCRIPTS = { 1: S.DAY1 };                    // hand-written days
+    // hand-written days (S.DAY1, S.DAY2, ... from mavie-story.js)
+    const SCRIPTS = {};
+    for (let d = 1; d <= 30; d++) if (Array.isArray(S["DAY" + d])) SCRIPTS[d] = S["DAY" + d];
     const AI_DAYS = false;                            // the AI writes no days in this version
-    const planOf = d => S.PLAN[d - 1] || { d, title: "Bientôt…", flags: {} };
+    // title, end place/time/picture can depend on the path: "{flag:A|B}"
+    const planOf = d => {
+        const p = S.PLAN[d - 1] || { d, title: "Bientôt…", flags: {} };
+        return Object.assign({}, p, { title: fill(p.title), endPlace: p.endPlace && fill(p.endPlace), endTime: p.endTime && fill(p.endTime), endImage: p.endImage && fill(p.endImage) });
+    };
     const CONSEQ = "ამ გადაწყვეტილებას შესაბამისი შედეგები მოჰყვება!";
 
     const $ = (sel, el) => (el || document).querySelector(sel);
@@ -50,7 +56,9 @@
         return String(t ?? "")
             .replace(/\{g:([^|}]*)\|([^}]*)\}/g, (m, a, b) => fem() ? b : a)
             .replace(/\{e\}/g, fem() ? "e" : "")
-            .replace(/\{name\}/g, (S.HERO && S.HERO.name.split(" ")[0]) || "Pauline");
+            .replace(/\{name\}/g, (S.HERO && S.HERO.name.split(" ")[0]) || "Pauline")
+            // {flag:A|B} → A if that choice was made, otherwise B (e.g. {cancel_chloe:Catherine|Chloé})
+            .replace(/\{([a-z_]+):([^|}]*)\|([^}]*)\}/g, (m, f, a, b) => has(f) ? a : b);
     }
     // journal text → HTML: **bold**, empty line = new paragraph
     function richText(t) {
@@ -70,21 +78,23 @@
 
     // ---------- state (small: saved in the account too) ----------
     function freshState() { return { v: 2, day: 1, last: "", flags: {}, rel: {}, ok: 0, rude: 0, g: "f", met: {}, places: {}, done: 0, started: false }; }
+    // a step that needs the internet never blocks the game: after `ms` it gives up
+    const withTimeout = (pr, ms) => Promise.race([pr, new Promise(res => setTimeout(() => res({ data: null, timedOut: true }), ms))]);
     async function loadState() {
-        const { data } = await _supabase.auth.getSession();
+        const { data } = (await withTimeout(_supabase.auth.getSession(), 6000).catch(() => null)) || {};
         let user = data && data.session && data.session.user;
         // the latest copy from the server (the copy inside the session on this device can be old)
-        try { const { data: fresh } = await _supabase.auth.getUser(); if (fresh && fresh.user) user = fresh.user; } catch (e) {}
+        try { const { data: fresh } = (await withTimeout(_supabase.auth.getUser(), 5000)) || {}; if (fresh && fresh.user) user = fresh.user; } catch (e) {}
         uid = user ? user.id : "guest";
         const remote = (user && user.user_metadata && user.user_metadata.mavie) || null;
         const local = lsGet("state", null);
-        // the most advanced one wins (another device may be ahead)
-        const pick = [remote, local].filter(x => x && x.v === 2).sort((a, b) => (b.done - a.done) || String(b.last).localeCompare(String(a.last)))[0];
+        // the copy with the most recent restart / replay wins; otherwise the most advanced one (another device may be ahead)
+        const pick = [remote, local].filter(x => x && x.v === 2).sort((a, b) => ((b.resetAt || 0) - (a.resetAt || 0)) || (b.done - a.done) || String(b.last).localeCompare(String(a.last)))[0];
         st = Object.assign(freshState(), pick || {});
         if (!pick) { lsDel("run"); lsSet("journal", {}); lsSet("recap", {}); }   // the old story (v1) is forgotten
         st.g = "f";
         try {
-            const { data: s } = await _supabase.from("Students").select("firstName, course").eq("auth_id", uid).maybeSingle();
+            const { data: s } = (await withTimeout(_supabase.from("Students").select("firstName, course").eq("auth_id", uid).maybeSingle(), 5000)) || {};
             if (s) { firstName = String(s.firstName || "").trim(); level = levelOf(s.course); }
         } catch (e) {}
         st.places = st.places || {}; st.met = st.met || {};
@@ -104,7 +114,9 @@
                     // the account already has MORE progress (another device)? keep it, don't erase it
                     const { data: fresh } = await _supabase.auth.getUser();
                     const remote = fresh && fresh.user && fresh.user.user_metadata && fresh.user.user_metadata.mavie;
-                    if (remote && remote.v === 2 && (remote.done || 0) > (st.done || 0)) {
+                    const newerReset = remote && (remote.resetAt || 0) > (st.resetAt || 0);
+                    const sameReset = remote && (remote.resetAt || 0) === (st.resetAt || 0);
+                    if (remote && remote.v === 2 && (newerReset || (sameReset && (remote.done || 0) > (st.done || 0)))) {
                         st = Object.assign(freshState(), remote);
                         lsSet("state", st);
                         return;
@@ -249,7 +261,7 @@
              ${[70, 200, 330].map(x => `<rect x="${x - 40}" y="170" width="80" height="8" fill="#e9e1d1"/><rect x="${x - 36}" y="178" width="4" height="30" fill="#8a6a55"/><rect x="${x + 32}" y="178" width="4" height="30" fill="#8a6a55"/>`).join("")}
              <rect y="205" width="400" height="20" fill="var(--ground)"/>`
     };
-    const PLACE_KA = { rue: "Rue Cler", appart: "ჩემი ბინა", escalier: "სადარბაზო", cafe: "კაფე", boulangerie: "საცხობი", ecole: "École Lumière", seine: "სენის სანაპირო", marche: "ბაზარი", puces: "Marché aux puces", librairie: "Les Pages Bleues", musee: "Musée d'Orsay", toit: "სახურავი", metro: "მეტრო", parc: "პარკი", mairie: "მერია", soiree: "დღესასწაული" };
+    const PLACE_KA = { catherine: "კატრინთან", rue: "Rue Cler", appart: "ჩემი ბინა", escalier: "სადარბაზო", cafe: "კაფე", boulangerie: "საცხობი", ecole: "École Lumière", seine: "სენის სანაპირო", marche: "ბაზარი", puces: "Marché aux puces", librairie: "Les Pages Bleues", musee: "Musée d'Orsay", toit: "სახურავი", metro: "მეტრო", parc: "პარკი", mairie: "მერია", soiree: "დღესასწაული" };
     const TIME_KA = { matin: "დილა", midi: "შუადღე", soir: "საღამო", nuit: "ღამე" };
     function stageArt(place, time, own) {
         const photo = own || (S.IMAGES && ((time && S.IMAGES[place + "-" + time]) || S.IMAGES[place]));
@@ -517,7 +529,8 @@ RULES:
     // In the story: a scene with music: "cozy" starts the cozy café music (it keeps playing in the next
     // scenes), music: "stop" stops it, sfx: "sonnette" = the door bell. Every MAJOR (split screen)
     // choice plays the cinematic music on repeat.
-    const SND = { cozy: "audio/mavie/cafe.mp3", choix: "audio/mavie/choix.mp3", sonnette: "audio/mavie/sonnette.mp3" };
+    const SND = { cozy: "audio/mavie/cafe.mp3", drama: "audio/mavie/choix.mp3", choix: "audio/mavie/choix.mp3", sonnette: "audio/mavie/sonnette.mp3",
+                  joyeux: "audio/mavie/joyeux.mp3", triste: "audio/mavie/triste.mp3", tension: "audio/mavie/tension.mp3", horreur: "audio/mavie/horreur.mp3" };
     const VOL = 0.5;
     let soundOn = (() => { try { return localStorage.getItem("mavie_sound") !== "off"; } catch (e) { return true; } })();
     let music = null, wantMusic = "", splitOn = false, sceneSeq = 0;
@@ -588,7 +601,7 @@ RULES:
         root.innerHTML = `
             <div class="mv-window" role="dialog" aria-label="Ma vie à Paris">
                 <div class="mv-top">
-                    <div class="mv-brand"><span class="mv-brand-ic">✦</span><div><b>Ma vie à Paris</b><small id="mvSub">30 დღე პარიზში</small></div></div>
+                    <div class="mv-brand"><span class="mv-brand-ic">✦</span><div><b>Ma vie à Paris</b><small id="mvSub">30 ეპიზოდი პარიზში</small></div></div>
                     <div class="mv-top-btns">
                         <button class="mv-tbtn mv-tbtn-wide" id="mvHome" title="მთავარი მენიუ" hidden><i class="fa-solid fa-house"></i> <span>მენიუ</span></button>
                         <button class="mv-tbtn" id="mvEye" title="სურათის ნახვა (ტექსტის დამალვა)" hidden><i class="fa-solid fa-eye"></i></button>
@@ -610,9 +623,16 @@ RULES:
             const sp = e.target.closest("[data-say]");
             if (sp) e.stopPropagation();
         });
+        const showError = e => {
+            console.error("[Ma vie à Paris]", e);
+            if (!root) return;
+            body().innerHTML = `<div class="mv-msg">თამაში ვერ ჩაიტვირთა.<br><small style="opacity:.7">${esc((e && (e.message || e)) || "")}</small><br><br>
+                <button class="mv-btn" id="mvRetry">თავიდან ცდა</button></div>`;
+            $("#mvRetry", root).onclick = () => { close(); open(); };
+        };
         loadState().then(() => {
-            if (!st.started) renderIntro(); else renderHome();
-        }).catch(e => { console.error(e); body().innerHTML = `<div class="mv-msg">თამაში ვერ ჩაიტვირთა. სცადე თავიდან.</div>`; });
+            try { if (!st.started) renderIntro(); else renderHome(); } catch (e) { showError(e); }
+        }).catch(showError);
     }
     function close() {
         clearTimeout(majorTimer);
@@ -642,7 +662,7 @@ RULES:
                 <div class="mv-intro-face">${portrait("pauline")}</div>
                 <h2>Ma vie à Paris</h2>
                 <p>შენ ხარ <b>პოლინ შევალიე</b>, 25 წლის. ახლახან გადმოხვედი პატარა ბინაში, პარიზის მე-7 ოლქში. ახალი ქალაქი, ახალი მეზობლები, ახალი ცხოვრება...</p>
-                <p>ყოველდღე ახალი თავი იხსნება. შენი არჩევანი ამბავს ცვლის.</p>
+                <p>ეპიზოდი ეპიზოდის მიყოლებით იხსნება. შენი არჩევანი ამბავს ცვლის.</p>
                 <div class="mv-intro-btns"><button class="mv-btn mv-btn-big" id="mvStart"><i class="fa-solid fa-play"></i> Commencer</button></div>
             </div>`;
         $("#mvStart", root).onclick = () => { st.started = true; saveState(); playDay(st.day); };
@@ -656,26 +676,26 @@ RULES:
         silence(700);
         if (tab) homeTab = tab;
         $("#mvHome", root).hidden = true;
-        $("#mvSub", root).textContent = "30 დღე პარიზში";
+        $("#mvSub", root).textContent = "30 ეპიზოდი პარიზში";
         const finished = st.done >= DAYS;
-        const soon = !finished && st.day > READY;
+        const soon = !finished && !avail(st.day);
         const plan = planOf(Math.min(st.day, DAYS));
         const resume = run && run.day === st.day && run.pos + run.part > 0;
         const metIds = Object.keys(S.CHARS).filter(k => st.met[k] && !S.CHARS[k].me);
         const nChars = Object.keys(S.CHARS).filter(k => !S.CHARS[k].me).length;
         const placeIds = S.PLACES.filter(k => st.places[k]);
         const journal = restoreJournal();
-        const tabs = [["days", "fa-calendar-days", "დღეები", ""], ["people", "fa-users", "პერსონაჟები", metIds.length + "/" + nChars],
-            ["places", "fa-map-location-dot", "ადგილები", placeIds.length + "/" + S.PLACES.length], ["journal", "fa-book", "Mon journal", Object.keys(journal).length || ""]];
+        const tabs = [["days", "fa-film", "ეპიზოდები", ""], ["people", "fa-users", "პერსონაჟები", metIds.length + "/" + nChars],
+            ["places", "fa-map-location-dot", "ადგილები", placeIds.length + "/" + S.PLACES.length], ["journal", "fa-book", "Mon journal", Object.keys(journal).filter(d => +d <= (st.done || 0)).length || ""]];
         body().innerHTML = `
             <div class="mv-home">
                 <div class="mv-hero time-${finished ? "soir" : "matin"}">
                     ${S.IMAGES.home ? stageArt("home", "", S.IMAGES.home) : stageArt(finished ? "toit" : "rue")}
                     <div class="mv-hero-in">
                         ${finished ? `<span class="mv-kicker">Fin</span><h2>30 jours à Paris ✨</h2><p>შენ დაასრულე შენი პარიზული ამბავი.</p>`
-                        : soon ? `<span class="mv-kicker">დღე ${st.day} / ${DAYS}</span><h2>À suivre…</h2><p>შემდეგი დღე მალე გაიხსნება. ✨</p>`
-                        : `<span class="mv-kicker">დღე ${st.day} / ${DAYS}</span><h2>${esc(plan.title)}</h2>
-                           <button class="mv-btn mv-btn-big" id="mvPlay"><i class="fa-solid fa-play"></i> ${resume ? "გაგრძელება" : "დღის დაწყება"}</button>`}
+                        : soon ? `<span class="mv-kicker">ეპიზოდი ${st.day} / ${DAYS}</span><h2>À suivre…</h2><p>შემდეგი ეპიზოდი მალე გაიხსნება. ✨</p>`
+                        : `<span class="mv-kicker">ეპიზოდი ${st.day} / ${DAYS}</span><h2>${esc(plan.title)}</h2>
+                           <button class="mv-btn mv-btn-big" id="mvPlay"><i class="fa-solid fa-play"></i> ${resume ? "გაგრძელება" : "ეპიზოდის დაწყება"}</button>`}
                     </div>
                 </div>
                 <nav class="mv-tabs">${tabs.map(([id, ic, label, n]) => `<button class="mv-tab ${homeTab === id ? "is-on" : ""}" data-tab="${id}"><i class="fa-solid ${ic}"></i> ${label}${n !== "" ? ` <small>${n}</small>` : ""}</button>`).join("")}</nav>
@@ -688,7 +708,7 @@ RULES:
         if (play) play.onclick = () => playDay(st.day);
         if (soon && play) play.remove();
         body().querySelectorAll(".mv-tab").forEach(b => b.onclick = () => renderHome(b.dataset.tab));
-        body().querySelectorAll(".mv-day.is-done").forEach(b => b.onclick = () => { homeTab = "journal"; renderHome(); const el = $("#mvJ" + b.dataset.d, root); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+        body().querySelectorAll(".mv-day.is-done").forEach(b => b.onclick = () => askReplay(+b.dataset.d));
         body().querySelectorAll(".mv-day.is-now").forEach(b => b.onclick = () => playDay(st.day));
         body().querySelectorAll(".mv-person[data-id]").forEach(b => b.onclick = () => b.classList.toggle("is-open"));
         if (!finished) prefetch(st.day);
@@ -701,7 +721,7 @@ RULES:
             <div class="mv-confirm-card" role="alertdialog" aria-modal="true">
                 <div class="mv-confirm-ic"><i class="fa-solid fa-triangle-exclamation"></i></div>
                 <h3>ნამდვილად გინდა თავიდან დაწყება?</h3>
-                <p>მთელი პროგრესი წაიშლება: დღეები, შენი გადაწყვეტილებები, პერსონაჟები, ადგილები და დღიური. ამის დაბრუნება შეუძლებელია.</p>
+                <p>მთელი პროგრესი წაიშლება: ეპიზოდები, შენი გადაწყვეტილებები, პერსონაჟები, ადგილები და დღიური. ამის დაბრუნება შეუძლებელია.</p>
                 <p>დასადასტურებლად ჩაწერე სიტყვა <b>Supprimer</b>:</p>
                 <input type="text" id="mvConfirmIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Supprimer">
                 <div class="mv-confirm-btns">
@@ -719,7 +739,7 @@ RULES:
         yes.onclick = async () => {
             if (!ok()) return;
             yes.disabled = true;
-            st = freshState(); run = null; allowLess = true;
+            st = freshState(); run = null; allowLess = true; st.resetAt = Date.now();
             lsDel("run"); lsSet("journal", {}); lsSet("recap", {});
             for (let d = 1; d <= DAYS; d++) for (let p = 0; p < PARTS; p++) lsDel("script|" + d + "|" + p);
             await saveState(true);
@@ -732,13 +752,14 @@ RULES:
     function daysHtml(finished) {
         return `<div class="mv-days">${Array.from({ length: DAYS }, (_, i) => planOf(i + 1)).map(p => {
                 const done = p.d <= st.done;
-                const cur = p.d === st.day && !finished && !done && p.d <= READY;
+                const cur = p.d === st.day && !finished && !done && avail(p.d);
                 return `<button class="mv-day ${done ? "is-done" : cur ? "is-now" : "is-off"}" data-d="${p.d}" ${done || cur ? "" : "disabled"} title="${esc(p.title)}">
-                    <b>${p.d}</b><small>${done ? "✓" : cur ? "▶" : p.d > READY ? "✨" : "🔒"}</small></button>`;
+                    <b>${p.d}</b><small>${done ? "✓" : cur ? "▶" : !avail(p.d) && p.d >= st.day ? "✨" : "🔒"}</small></button>`;
             }).join("")}</div>
+            ${st.done ? `<p class="mv-muted mv-replay-hint"><i class="fa-solid fa-rotate-left"></i> დააჭირე დასრულებულ ეპიზოდს (✓), რომ ხელახლა ითამაშო. ამ ეპიზოდისა და მომდევნოების პროგრესი წაიშლება.</p>` : ""}
             ${(() => {
                 const rows = [];
-                for (let d = 1; d <= (st.done || 0); d++) majorChoices(d).forEach(t => rows.push(`<li><em>დღე ${d}</em>« ${esc(t)} »</li>`));
+                for (let d = 1; d <= (st.done || 0); d++) majorChoices(d).forEach(t => rows.push(`<li><em>ეპიზოდი ${d}</em>« ${esc(t)} »</li>`));
                 return rows.length ? `<div class="mv-card mv-majors"><h3><i class="fa-solid fa-bolt"></i> ჩემი დიდი გადაწყვეტილებები</h3><ul>${rows.join("")}</ul><small class="mv-muted">ამ გადაწყვეტილებებს შესაბამისი შედეგები მოჰყვება!</small></div>` : "";
             })()}
             <p class="mv-muted mv-pad">✅ ${st.ok} ფრაზა · 🙊 ${st.rude} ზედმეტად თავისუფლად</p>`;
@@ -747,8 +768,11 @@ RULES:
         return `<div class="mv-grid2">${Object.keys(S.CHARS).filter(id => !S.CHARS[id].me).map(id => {
             const c = S.CHARS[id];
             if (!st.met[id]) return `<div class="mv-person is-unknown"><div class="mv-face mv-face-q">?</div><div><b>???</b><small>ჯერ არ შეგიხვედრია</small></div></div>`;
-            return `<button class="mv-person" data-id="${id}">${portrait(id)}<div><b>${esc(nameOf(id))}</b><small>${esc(c.role)}</small><span class="mv-hearts">${hearts(st.rel[id])}</span>
-                <p class="mv-person-more">${esc((S.PEOPLE_KA || {})[id] || "")}</p></div></button>`;
+            const known = c.knows && has(c.knows);
+            const role = known && c.roleKnown ? c.roleKnown : c.role;
+            const more = (S.PEOPLE_KA || {})[known && (S.PEOPLE_KA || {})[id + "_known"] ? id + "_known" : id] || "";
+            return `<button class="mv-person" data-id="${id}">${portrait(id)}<div><b>${esc(nameOf(id))}</b><small>${esc(role)}</small><span class="mv-hearts">${hearts(st.rel[id])}</span>
+                <p class="mv-person-more">${esc(more)}</p></div></button>`;
         }).join("")}</div>
         <p class="mv-muted mv-pad">${ids.length ? "დააჭირე პერსონაჟს, რომ მეტი გაიგო." : "პერსონაჟები აქ გამოჩნდებიან, როცა შეხვდები."}</p>`;
     }
@@ -757,7 +781,7 @@ RULES:
             const info = (S.PLACES_KA || {})[id] || [PLACE_KA[id] || id, ""];
             if (!st.places[id]) return `<div class="mv-place is-unknown"><div class="mv-place-art mv-place-q"><i class="fa-solid fa-lock"></i></div><div><b>???</b><small>ჯერ არ გიპოვია</small></div></div>`;
             return `<div class="mv-place"><div class="mv-place-art time-${id === "toit" || id === "soiree" ? "soir" : "matin"}">${stageArt(id)}</div>
-                <div><b>${esc(info[0])}</b><small>${esc(info[1])}</small><em>დღე ${st.places[id]}</em></div></div>`;
+                <div><b>${esc(info[0])}</b><small>${esc(info[1])}</small><em>ეპიზოდი ${st.places[id]}</em></div></div>`;
         }).join("")}</div>`;
     }
     // the choices of one day (st.flags = { flag: day })
@@ -783,11 +807,11 @@ RULES:
         return journal;
     }
     function journalHtml(journal) {
-        const days = Object.keys(journal).map(Number).sort((a, b) => a - b);
-        if (!days.length) return `<p class="mv-muted mv-pad">ყოველი დღის ბოლოს აქ შენი დღიური ჩაიწერება — ფრანგულად.</p>`;
+        const days = Object.keys(journal).map(Number).filter(d => d <= (st.done || 0)).sort((a, b) => a - b);
+        if (!days.length) return `<p class="mv-muted mv-pad">ყოველი ეპიზოდის ბოლოს აქ შენი დღიური ჩაიწერება — ფრანგულად.</p>`;
         return `<div class="mv-journal">${days.map(d => `
             <article class="mv-page" id="mvJ${d}">
-                <header><span>Jour ${d}</span><h4>${esc(planOf(d).title)}</h4></header>
+                <header><span>Épisode ${d}</span><h4>${esc(planOf(d).title)}</h4></header>
                 <div class="mv-page-text">${richText(journal[d])}</div>
                 ${majorChoices(d).length ? `<footer class="mv-page-choices"><b>⚡ Mes choix importants</b>${majorChoices(d).map(t => `<span>« ${esc(t)} »</span>`).join("")}</footer>` : ""}
             </article>`).join("")}</div>`;
@@ -799,13 +823,14 @@ RULES:
     // (menu → back continues; closing the game or reloading the page starts the day again)
     function saveRun() {}
     function has(flag) { return !!(st.flags[flag] || (run && run.flags[flag])); }
+    function avail(d) { return d <= READY && (!SCRIPTS[d] || SCRIPTS[d].some(sc => visible(sc))); }
     function visible(s) { return (!s.requires || has(s.requires)) && (!s.unless || !has(s.unless)); }
 
     async function playDay(day) {
         run = run && run.day === day ? run : newRun(day);
         $("#mvHome", root).hidden = false;
-        if (day > READY) return renderHome();
-        $("#mvSub", root).textContent = `დღე ${day} · ${planOf(day).title}`;
+        if (!avail(day)) return renderHome();
+        $("#mvSub", root).textContent = `ეპიზოდი ${day} · ${planOf(day).title}`;
         await showCurrent();
     }
     async function loadPartOrWait(day, part) {
@@ -860,17 +885,24 @@ RULES:
         cast.forEach(w => { run.met[w] = 1; });
         (s.lines || []).forEach(l => { if (S.CHARS[l.who] && !S.CHARS[l.who].me) run.met[l.who] = 1; });
         run.places = run.places || {}; run.places[s.place] = 1;
+        if (s.flag) run.flags[s.flag] = 1;
+        (s.meet || []).forEach(w => { if (S.CHARS[w]) run.met[w] = 1; });   // a scene can also mark something (e.g. "the cat lives here now")
         const script = SCRIPTS[day];
-        const totalScenes = script ? script.filter(x => !x.alt).length : PARTS * 5;
-        const idx = script ? script.slice(0, run.pos + 1).filter(x => !x.alt).length : run.part * 5 + run.pos + 1;
+        // count only the scenes of the player's own path (flags chosen IN this episode count as "will come")
+        const own = new Set(); (script || []).forEach(x => { if (x.flag) own.add(x.flag); (x.choices || []).forEach(c => c.flag && own.add(c.flag)); });
+        const onPath = x => !x.alt && (!x.requires || has(x.requires) || own.has(x.requires)) && (!x.unless || !has(x.unless));
+        const totalScenes = script ? script.filter(onPath).length : PARTS * 5;
+        const idx = script ? script.slice(0, run.pos + 1).filter(onPath).length : run.part * 5 + run.pos + 1;
         const hasChoices = !!(s.choices && s.choices.length);
+        // the last scene that will be shown in this episode?
+        const isLast = !!script && !script.slice(run.pos + 1).some(x => visible(x));
         root.classList.remove("mv-clean");
         $("#mvEye", root).hidden = false;
         // everything is ON the picture: the text box at the bottom, the choices in the middle
         body().innerHTML = `
-            <div class="mv-scene mood-${s.mood || "cozy"}">
+            <div class="mv-scene mood-${s.mood || "cozy"} ${s.box === "top" ? "box-top" : ""}">
                 <div class="mv-stage time-${s.time || "midi"} place-${s.place}">
-                    ${stageArt(s.place, s.time, s.image)}
+                    ${stageArt(s.place, s.time, s.image ? fill(s.image) : "")}
                     <div class="mv-fx ${s.weather ? "fx-" + s.weather : ""} ${s.time === "nuit" ? "fx-night" : ""}"></div>
                     <div class="mv-cast">${cast.map((w, i) => `<span class="mv-actor" data-actor="${w}" style="--i:${i}">${portrait(w, "", firstMood(w))}<em>${esc(nameOf(w))}</em></span>`).join("")}</div>
                     ${heroOn ? `<div class="mv-cast mv-cast-me"><span class="mv-actor" data-actor="pauline" style="--i:1">${portrait("pauline", "", firstMood("pauline"))}<em>${esc(S.CHARS.pauline ? S.CHARS.pauline.name : "")}</em></span></div>` : ""}
@@ -880,11 +912,11 @@ RULES:
                 <div class="mv-panel" id="mvPanel">
                     ${s.callback ? `<div class="mv-callback"><i class="fa-solid fa-clock-rotate-left"></i><div><b>შენი გადაწყვეტილების შედეგი</b><span>${esc(fill(s.callback))}</span></div></div>` : ""}
                     ${s.narration ? `<p class="mv-narr" id="mvNarr"></p>` : `<p class="mv-narr mv-narr-empty" id="mvNarr"></p>`}
-                    ${[].concat(s.think || []).map(t => `<div class="mv-think mv-hide"><i class="fa-solid fa-cloud"></i> <em>${esc(fill(t))}</em></div>`).join("")}
                     <div class="mv-lines">${(s.lines || []).map(l => lineHtml(l, "mv-hide")).join("")}</div>
+                    ${[].concat(s.think || []).map(t => `<div class="mv-think mv-hide"><i class="fa-solid fa-cloud"></i> <em>${esc(fill(t))}</em></div>`).join("")}
                     <div class="mv-result" id="mvResult"></div>
                     ${s.major ? `<button class="mv-btn mv-next mv-major-btn mv-hide" id="mvMajorOpen">გაგრძელება <i class="fa-solid fa-arrow-right"></i></button>` : ""}
-                    ${hasChoices ? "" : `<button class="mv-btn mv-next mv-hide" id="mvNext">${esc(s.next || "გაგრძელება")} <i class="fa-solid fa-arrow-right"></i></button>`}
+                    ${hasChoices ? "" : `<button class="mv-btn mv-next mv-hide ${isLast && !s.song ? "mv-end-btn" : ""}" id="mvNext">${isLast && !s.song ? '<i class="fa-solid fa-flag-checkered"></i> ეპიზოდის დასასრული' : `${esc(s.next || "გაგრძელება")} <i class="fa-solid fa-arrow-right"></i>`}</button>`}
                 </div>
                 ${hasChoices ? `<div class="mv-choicebox ${s.major ? "is-major" : ""}"><div class="mv-choices mv-hide">${s.choices.map((c, i) => `
                     <button class="mv-choice ${c.action ? "mv-action" : ""}" data-i="${i}">${c.action ? `<i class="fa-solid ${esc(c.icon || "fa-hand-pointer")}"></i> <span class="mv-choice-fr">${esc(fill(c.fr))}</span>` : `<span class="mv-choice-fr">« ${esc(fill(c.fr))} »</span>`}</button>`).join("")}</div></div>` : ""}
@@ -915,7 +947,16 @@ RULES:
         narr.onclick = () => { clearInterval(typer); reveal(); };
         root.querySelectorAll(".mv-choice").forEach(b => b.onclick = () => choose(s, s.choices[+b.dataset.i], b));
         const nx = $("#mvNext", root);
-        if (nx) nx.onclick = () => nextScene();
+        if (nx) nx.onclick = () => {
+            if (!s.song) return nextScene();
+            // after the song: the same scene, with the button to go on (or to end the episode)
+            openKaraoke(s.song, fill(s.image || ""), () => {
+                if (!root || !nx.isConnected) return;
+                nx.classList.toggle("mv-end-btn", isLast);
+                nx.innerHTML = isLast ? '<i class="fa-solid fa-flag-checkered"></i> ეპიზოდის დასასრული' : 'გაგრძელება <i class="fa-solid fa-arrow-right"></i>';
+                nx.onclick = () => nextScene();
+            });
+        };
         const mo = $("#mvMajorOpen", root);
         if (mo) mo.onclick = () => openSplit(s);
     }
@@ -937,6 +978,9 @@ RULES:
         const win = $(".mv-window", root);
         const el = document.createElement("div");
         el.className = "mv-split";
+        // both sides use the same picture → each side shows it whole in its own half (e.g. the phone twice)
+        const imgs = s.choices.slice(0, 2).map(c => c.img || s.image || "");
+        if (imgs[0] && imgs[0] === imgs[1]) el.classList.add("same-img");
         el.innerHTML = `
             <div class="mv-split-flash"></div>
             <div class="mv-split-head"><span><i class="fa-solid fa-bolt"></i> დიდი გადაწყვეტილება</span><small>${CONSEQ}</small></div>
@@ -946,7 +990,9 @@ RULES:
                     <span class="mv-half-shade"></span>
                     <span class="mv-sparks">${"<i></i>".repeat(8)}</span>
                     <span class="mv-half-in">
-                        <span class="mv-half-ic"><i class="fa-solid ${esc(c.icon || "fa-hand-pointer")}"></i></span>
+                        ${c.face && S.CHARS[c.face] && S.CHARS[c.face].faces
+                            ? `<span class="mv-half-ic mv-half-face"><img src="${esc(faceSrc(c.face, c.faceMood || "normal"))}" alt=""><i class="fa-solid ${esc(c.icon || "fa-phone")}"></i></span>`
+                            : `<span class="mv-half-ic"><i class="fa-solid ${esc(c.icon || "fa-hand-pointer")}"></i></span>`}
                         <b>${esc(fill(c.fr))}</b>
                     </span>
                 </button>`).join("")}
@@ -1028,6 +1074,206 @@ RULES:
 
     // ---------- a reflection moment: picture, cozy music, thoughts in the middle of the screen ----------
     // choice.reflect = { image, music: "cozy", thoughts: [...], seconds?: 60 } — about one minute, or until ✕
+    // ---------- a song with its words on the screen (karaoke) ----------
+    // The words come from a text file (one line = one line of the song). A line may start with its time:
+    //   [00:12.50] the words…      → shown exactly then. Lines without a time are spread between the timed ones.
+    // Timing helper: open the game with ?karaoke=timing → press SPACE (or click) when each line starts,
+    // and at the end the game shows the file with all the times, ready to copy.
+    async function loadLyrics(url) {
+        try {
+            const r = await fetch(url, { cache: "no-cache" });
+            if (!r.ok) return [];
+            return (await r.text()).split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#")).map(l => {
+                const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
+                return m ? { t: +m[1] * 60 + +m[2], text: m[3] } : { t: null, text: l };
+            }).filter(x => x.text);
+        } catch (e) { return []; }
+    }
+    function timeLyrics(lines, duration) {
+        // lines with a time keep it; the others are spread (by their length) between the known times
+        const n = lines.length;
+        if (!n) return lines;
+        const first = 6, last = Math.max(first + 10, duration - 4);
+        const w = l => l.text.length + 8;
+        const spread = (from, to, t0, t1) => {          // lines from … to-1, starting at t0, until t1
+            const tot = lines.slice(from, to).reduce((a, l) => a + w(l), 0) || 1;
+            let t = t0;
+            for (let i = from; i < to; i++) { lines[i].t = t; t += (t1 - t0) * w(lines[i]) / tot; }
+        };
+        const anchors = lines.map((l, i) => l.t != null ? i : -1).filter(i => i >= 0);
+        if (!anchors.length) spread(0, n, first, last);
+        else {
+            if (anchors[0] > 0) spread(0, anchors[0], first, lines[anchors[0]].t);
+            anchors.forEach((a, k) => {
+                const b = k + 1 < anchors.length ? anchors[k + 1] : n;
+                const tEnd = b < n ? lines[b].t : last;
+                spread(a, b, lines[a].t, tEnd);
+            });
+        }
+        lines.forEach((l, i) => { l.end = i + 1 < n ? lines[i + 1].t : Math.min(duration, l.t + 6); });
+        return lines;
+    }
+    function openKaraoke(song, image, done) {
+        const timing = /karaoke=timing/.test(location.search);
+        // the singer's face changes during the song (her expressions)
+        const who = song.who && S.CHARS[song.who] && S.CHARS[song.who].faces ? song.who : null;
+        const faceOf = who ? (m => faceSrc(who, m)) : null;
+        const moods = song.moods || ["smiling", "normal", "smiling", "doubted", "smiling", "angry", "smiling", "normal"];
+        const win = $(".mv-window", root);
+        silence(800);
+        const el = document.createElement("div");
+        el.className = "mv-reflect mv-karaoke";
+        el.innerHTML = `
+            <img class="mv-reflect-img" src="${esc(image)}" alt="" draggable="false">
+            <div class="mv-reflect-shade mv-karaoke-shade"></div>
+            <div class="mv-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b>${"<s></s>".repeat(10)}</div>
+            <span class="mv-karaoke-who"><i class="fa-solid fa-microphone"></i> ${esc(song.singer || "")}</span>
+            ${faceOf ? `<div class="mv-karaoke-face"><img id="mvKFace" src="${esc(faceOf("smiling"))}" alt=""></div>` : ""}
+            ${timing ? "" : `<div class="mv-karaoke-score" id="mvKScore" hidden>🎯 <b>0</b> / <span>0</span></div>
+            <div class="mv-karaoke-fb" id="mvKFb"></div>
+            <div class="mv-karaoke-hint" id="mvKHint" hidden>👆 დააჭირე ეკრანს (ან SPACE-ს) ზუსტად მაშინ, როცა ახალი სტრიქონი იწყება!</div>`}
+            <div class="mv-karaoke-lines" id="mvKLines"></div>
+            ${timing ? `<div class="mv-karaoke-timing">⏱ SPACE / click = ახალი სტრიქონის დასაწყისი</div>` : ""}
+            <button class="mv-reflect-x" id="mvKX" title="დასრულება"><i class="fa-solid fa-xmark"></i></button>
+            <div class="mv-reflect-bar"><i id="mvKBar" style="animation:none;transform:scaleX(0)"></i></div>`;
+        win.appendChild(el);
+        const box = $("#mvKLines", el), bar = $("#mvKBar", el);
+        const audio = new Audio(song.audio);
+        audio.volume = soundOn ? Math.min(1, VOL + 0.2) : 0;
+        let lines = [], page = -1, ended = false, raf = 0, lastLine = -2;
+        const stamps = [];
+        // rhythm game: tap (click / SPACE) when each line starts. Too early / too late → the line turns red.
+        const judged = [];               // per line: "perfect" | "good" | "early" | "late" | "miss"
+        let hits = 0, fbTimer = 0;
+        const fbEl = $("#mvKFb", el), scoreEl = $("#mvKScore", el), hintEl = $("#mvKHint", el);
+        const FB = { perfect: "✨ Parfait !", good: "👍 Bien !", early: "⏪ Trop tôt !", late: "⏩ Trop tard !", miss: "❌ Raté !" };
+        function judge(k, how) {
+            if (judged[k]) return;
+            judged[k] = how;
+            if (how === "perfect" || how === "good") hits++;
+            const pEl = box.querySelector(`p[data-i="${k}"]`);
+            if (pEl) pEl.dataset.judge = how;
+            if (scoreEl) { scoreEl.hidden = false; $("b", scoreEl).textContent = hits; $("span", scoreEl).textContent = lines.length; }
+            if (fbEl) {
+                fbEl.textContent = FB[how]; fbEl.className = "mv-karaoke-fb is-" + how;
+                void fbEl.offsetWidth; fbEl.classList.add("is-on");
+                clearTimeout(fbTimer); fbTimer = setTimeout(() => fbEl.classList.remove("is-on"), 900);
+            }
+        }
+        function tap() {
+            if (timing || !lines.length || ended) return;
+            if (hintEl) hintEl.hidden = true;
+            const c = audio.currentTime;
+            const k = lines.findIndex((l, i) => !judged[i] && l.t + 1.2 >= c);   // the next line not judged yet
+            if (k < 0) return;
+            const diff = c - lines[k].t;
+            judge(k, Math.abs(diff) <= 0.35 ? "perfect" : Math.abs(diff) <= 0.7 ? "good" : diff < 0 ? "early" : "late");
+        }
+        const words = l => l.text.split(/\s+/);
+        function drawPage(p) {
+            page = p;
+            const slice = lines.slice(p * 4, p * 4 + 4);
+            box.innerHTML = slice.map((l, k) => `<p data-i="${p * 4 + k}" ${judged[p * 4 + k] ? `data-judge="${judged[p * 4 + k]}"` : ""}>${words(l).map(w => `<span>${esc(w)}</span>`).join(" ")}</p>`).join("");
+        }
+        function tick() {
+            if (ended) return;
+            const t = audio.currentTime, d = audio.duration || 1;
+            bar.style.transform = `scaleX(${Math.min(1, t / d)})`;
+            if (lines.length && !timing) {
+                let i = lines.findIndex((l, k) => t >= l.t && t < l.end);
+                if (i < 0) i = t < lines[0].t ? -1 : lines.length - 1;
+                const p = Math.max(0, Math.floor(Math.max(i, 0) / 4));
+                if (p !== page) drawPage(p);
+                // lines nobody tapped → missed
+                lines.forEach((l, k) => { if (!judged[k] && t > l.t + 1.2) judge(k, "miss"); });
+                // a new line: the singer changes expression
+                if (i !== lastLine) {
+                    lastLine = i;
+                    const f = $("#mvKFace", el);
+                    if (f && i >= 0) { f.classList.add("is-swap"); setTimeout(() => { f.src = faceOf(moods[i % moods.length]); f.classList.remove("is-swap"); }, 150); }
+                    if (hintEl && i < 0 && lines.length) hintEl.hidden = false;
+                }
+                box.querySelectorAll("p").forEach(pEl => {
+                    const k = +pEl.dataset.i, l = lines[k];
+                    pEl.classList.toggle("is-now", k === i);
+                    pEl.classList.toggle("is-past", k < i);
+                    const spans = pEl.querySelectorAll("span");
+                    if (k < i) spans.forEach(s => s.classList.add("is-sung"));
+                    else if (k > i) spans.forEach(s => s.classList.remove("is-sung"));
+                    else {
+                        // word by word: by the length of the words
+                        const prog = Math.min(1, (t - l.t) / Math.max(0.5, (l.end - l.t) * 0.92));
+                        const ws = words(l), tot = ws.reduce((n, w) => n + w.length + 1, 0);
+                        let acc = 0;
+                        spans.forEach((s, j) => { acc += ws[j].length + 1; s.classList.toggle("is-sung", acc / tot <= prog + 0.02); });
+                    }
+                });
+            }
+            raf = requestAnimationFrame(tick);
+        }
+        function finish() {
+            if (ended) return; ended = true;
+            cancelAnimationFrame(raf);
+            fadeTo(audio, 0, 1400, () => audio.pause());
+            if (timing && stamps.length) {
+                const fmt = t => { const m = Math.floor(t / 60), s2 = (t - m * 60).toFixed(2).padStart(5, "0"); return `[${String(m).padStart(2, "0")}:${s2}]`; };
+                const txt = lines.map((l, i) => (stamps[i] != null ? fmt(stamps[i]) + " " : "") + l.text).join("\n");
+                el.innerHTML = `<div class="mv-karaoke-out"><h3>⏱ ${esc(song.lyrics)}</h3><p>დააკოპირე და ჩასვი ამ ფაილში:</p><textarea readonly>${esc(txt)}</textarea><button class="mv-btn" id="mvKDone">OK</button></div>`;
+                $("#mvKDone", el).onclick = () => { el.remove(); done && done(); };
+                return;
+            }
+            const played = judged.filter(Boolean).length;
+            if (!timing && lines.length && played) {
+                const pct = Math.round(hits / lines.length * 100);
+                const stars = pct >= 85 ? "⭐⭐⭐" : pct >= 55 ? "⭐⭐" : pct >= 25 ? "⭐" : "🎤";
+                const card = document.createElement("div");
+                card.className = "mv-karaoke-result";
+                card.innerHTML = `<div><span>${stars}</span><b>${hits} / ${lines.length}</b><small>${pct >= 85 ? "Bravo, quel rythme !" : pct >= 55 ? "Très bien !" : "Continue, tu vas y arriver !"}</small></div>`;
+                el.appendChild(card);
+                setTimeout(() => { el.classList.add("is-out"); setTimeout(() => { el.remove(); if (root) done && done(); }, 1100); }, 2600);
+                return;
+            }
+            el.classList.add("is-out");
+            setTimeout(() => { el.remove(); if (root) done && done(); }, 1100);
+        }
+        $("#mvKX", el).onclick = e => { e.stopPropagation(); finish(); };
+        if (!timing) {
+            el.addEventListener("pointerdown", e => { if (!e.target.closest(".mv-reflect-x")) tap(); });
+            const key = e => { if (e.code === "Space" && !ended) { e.preventDefault(); tap(); } };
+            document.addEventListener("keydown", key);
+            audio.addEventListener("pause", () => document.removeEventListener("keydown", key));
+        }
+        audio.addEventListener("ended", finish);
+        if (timing) {
+            const mark = () => { if (stamps.length < lines.length) { stamps.push(audio.currentTime); const k = stamps.length - 1; drawPage(Math.floor(k / 4)); box.querySelectorAll("p").forEach(pEl => pEl.classList.toggle("is-now", +pEl.dataset.i === k)); } };
+            el.addEventListener("click", e => { if (!e.target.closest(".mv-reflect-x")) mark(); });
+            const key = e => { if (e.code === "Space") { e.preventDefault(); mark(); } };
+            document.addEventListener("keydown", key);
+            audio.addEventListener("pause", () => document.removeEventListener("keydown", key));
+        }
+        const startSong = (ls, playing) => {
+            if (!playing) audio.play().catch(() => {});
+            const go = () => { lines = timeLyrics(ls, audio.duration || 150); if (lines.length) drawPage(0); };
+            if (audio.readyState >= 1) go(); else audio.addEventListener("loadedmetadata", go, { once: true });
+            raf = requestAnimationFrame(tick);
+        };
+        if (!timing) { audio.play().catch(() => {}); loadLyrics(song.lyrics).then(ls => startSong(ls, true)); return; }   // play right in the click (phones)
+        loadLyrics(song.lyrics).then(ls => {
+            if (ls.length) return startSong(ls);
+            // timing helper with an empty file: paste the words here, one line of the song per line
+            const pasteBox = document.createElement("div");
+            pasteBox.className = "mv-karaoke-out";
+            pasteBox.innerHTML = `<h3>⏱ ${esc(song.lyrics)}</h3><p>ჩასვი სიმღერის ტექსტი (ერთი სტრიქონი = ერთი ხაზი), მერე დააჭირე „დაწყება“ და ყოველი სტრიქონის დასაწყისში დააჭირე SPACE-ს.</p>
+                <textarea id="mvKPaste" placeholder="…"></textarea><button class="mv-btn" id="mvKGo">დაწყება ▶</button>`;
+            el.appendChild(pasteBox);
+            $("#mvKGo", pasteBox).onclick = () => {
+                const ls2 = $("#mvKPaste", pasteBox).value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(text => ({ t: null, text }));
+                pasteBox.remove();
+                startSong(ls2);
+            };
+        });
+    }
+
     function openReflect(r) {
         const win = $(".mv-window", root);
         const thoughts = (r.thoughts || []).map(fill);
@@ -1068,10 +1314,79 @@ RULES:
     }
     function nextScene() { run.pos++; saveRun(); showCurrent(); }
 
+    // ---------- replay a finished episode: this episode and ALL the later ones are erased ----------
+    function askReplay(d) {
+        const last = st.done || d;
+        const range = last > d ? `${d}–${last}` : `${d}`;
+        const box = document.createElement("div");
+        box.className = "mv-confirm";
+        box.innerHTML = `
+            <div class="mv-confirm-card mv-replay-card" role="dialog" aria-modal="true">
+                <div class="mv-confirm-ic mv-replay-ic"><i class="fa-solid fa-rotate-left"></i></div>
+                <h3>ეპიზოდი ${d} · ${esc(planOf(d).title)}</h3>
+                <p>თუ ამ ეპიზოდს ხელახლა ითამაშებ, <b>ეპიზოდი ${range}-ის პროგრესი წაიშლება</b>: გადაწყვეტილებები, დღიურის გვერდები, პერსონაჟები და ადგილები, რომლებიც მასში გაიხსნა.</p>
+                <p class="mv-muted-dark">ეპიზოდი ${d}-მდე ყველაფერი ისე დარჩება, როგორც არის.</p>
+                <div class="mv-confirm-btns">
+                    <button class="mv-btn mv-btn-ghost" id="mvRpJournal"><i class="fa-solid fa-book-open"></i> დღიური</button>
+                    <button class="mv-btn" id="mvRpPlay"><i class="fa-solid fa-rotate-left"></i> ხელახლა თამაში</button>
+                </div>
+            </div>`;
+        root.appendChild(box);
+        box.onclick = e => { if (e.target === box) box.remove(); };
+        $("#mvRpJournal", box).onclick = () => {
+            box.remove(); homeTab = "journal"; renderHome();
+            const el = $("#mvJ" + d, root); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+        $("#mvRpPlay", box).onclick = async () => {
+            $("#mvRpPlay", box).disabled = true;
+            await rollbackTo(d);
+            box.remove();
+            playDay(d);
+        };
+    }
+    // erase episode d and everything after it (keep 1 … d-1)
+    async function rollbackTo(d) {
+        const hist = st.hist || {};
+        let legacy = false;
+        for (let e = d; e <= (st.done || 0); e++) {
+            const h = hist[e];
+            if (!h) { legacy = true; continue; }
+            Object.entries(h.rel || {}).forEach(([k, v]) => { st.rel[k] = (st.rel[k] || 0) - v; if (!st.rel[k]) delete st.rel[k]; });
+            (h.met || []).forEach(k => { delete st.met[k]; });
+            st.ok = Math.max(0, st.ok - (h.ok || 0)); st.rude = Math.max(0, st.rude - (h.rude || 0));
+        }
+        Object.keys(hist).forEach(e => { if (+e >= d) delete hist[e]; });
+        st.hist = hist;
+        Object.keys(st.flags).forEach(f => { if (st.flags[f] >= d) delete st.flags[f]; });
+        Object.keys(st.places).forEach(p => { if (st.places[p] >= d) delete st.places[p]; });
+        // progress saved before this feature: rebuild "people met" from the episodes that are kept
+        if (legacy) {
+            const met = {};
+            for (let e = 1; e < d; e++) (SCRIPTS[e] || []).filter(sc => visible(sc)).forEach(sc => {
+                (sc.lines || []).forEach(l => { met[l.who] = 1; });
+                (sc.choices || []).forEach(c => [c.reply, ...(c.replies || [])].filter(Boolean).forEach(r => { met[r.who] = 1; }));
+                (sc.meet || []).forEach(w => { met[w] = 1; });
+            });
+            Object.keys(st.met).forEach(k => { if (!met[k]) delete st.met[k]; });
+        }
+        st.done = d - 1;
+        st.day = d;
+        const journal = lsGet("journal", {}), recap = lsGet("recap", {});
+        Object.keys(journal).forEach(e => { if (+e >= d) delete journal[e]; });
+        Object.keys(recap).forEach(e => { if (+e >= d) delete recap[e]; });
+        lsSet("journal", journal); lsSet("recap", recap);
+        run = null;
+        allowLess = true;            // less progress on purpose: allowed to replace the saved copy
+        st.resetAt = Date.now();     // so other devices don't bring the erased episodes back
+        await saveState(true);
+    }
+
     // ---------- end of the day ----------
     async function endDay() {
         const day = run.day;
-        const last = day === 1 ? await getPart(1, 0) : await getPart(day, PARTS - 1).catch(() => null);
+        const last = SCRIPTS[day] ? await getPart(day, 0) : await getPart(day, PARTS - 1).catch(() => null);
+        st.hist = st.hist || {};
+        st.hist[day] = { rel: Object.assign({}, run.rel), met: Object.keys(run.met).filter(k => !st.met[k]), ok: run.ok, rude: run.rude };
         Object.keys(run.flags).forEach(f => { st.flags[f] = day; });
         Object.entries(run.rel).forEach(([k, v]) => { st.rel[k] = clamp((st.rel[k] || 0) + v, -10, 10); });
         Object.keys(run.met).forEach(k => { st.met[k] = 1; });
@@ -1081,7 +1396,8 @@ RULES:
         st.last = todayKey();
         if (day < DAYS) st.day = day + 1;
         const journal = lsGet("journal", {}), recap = lsGet("recap", {});
-        journal[day] = day === 1 ? S.day1Journal(run.flags) : ((last && last.journal) || "Une journée de plus à **Paris**.\n\nChaque jour, cette ville devient un peu plus **la mienne**.");
+        const jfn = S["day" + day + "Journal"];
+        journal[day] = typeof jfn === "function" ? jfn(run.flags) : ((last && last.journal) || "Une journée de plus à **Paris**.\n\nChaque jour, cette ville devient un peu plus **la mienne**.");
         recap[day] = (last && last.recap) || planOf(day).title;
         lsSet("journal", journal); lsSet("recap", recap);
         const r = run;
@@ -1103,22 +1419,22 @@ RULES:
         const choices = r.log.filter(l => l.conseq);
         const rels = Object.entries(r.rel).filter(([, v]) => v);
         const total = r.ok + r.rude;
-        const next = day < DAYS && day + 1 <= READY;
+        const next = day < DAYS && avail(day + 1);
         body().innerHTML = `
             <div class="mv-summary">
-                <div class="mv-sum-head time-${planOf(day).endTime || "nuit"}">${stageArt(planOf(day).endPlace || "toit")}<div class="mv-hero-in"><span class="mv-kicker">დღე ${day} დასრულდა</span><h2>${esc(planOf(day).title)}</h2>
-                    <p>${next ? `შემდეგი: <b>დღე ${day + 1} · ${esc(planOf(day + 1).title)}</b>` : day < DAYS ? "À suivre… დღე " + (day + 1) + " მალე გაიხსნება ✨" : "Fin. Merci, Paris ! ✨"}</p></div></div>
+                <div class="mv-sum-head time-${planOf(day).endTime || "nuit"}">${stageArt(planOf(day).endPlace || "toit", "", planOf(day).endImage || "")}<div class="mv-hero-in"><span class="mv-kicker">ეპიზოდის დასასრული · ეპიზოდი ${day}</span><h2>${esc(planOf(day).title)}</h2>
+                    <p>${next ? `შემდეგი: <b>ეპიზოდი ${day + 1} · ${esc(planOf(day + 1).title)}</b>` : day < DAYS ? "À suivre… ეპიზოდი " + (day + 1) + " მალე გაიხსნება ✨" : "Fin. Merci, Paris ! ✨"}</p></div></div>
                 <div class="mv-sum-grid">
-                    <article class="mv-page mv-span2"><header><span>Jour ${day}</span><h4>Mon journal</h4></header><div class="mv-page-text">${richText(journalText)}</div></article>
-                    <div class="mv-card"><h3>🇫🇷 დღეს</h3>
+                    <article class="mv-page mv-span2"><header><span>Épisode ${day}</span><h4>Mon journal</h4></header><div class="mv-page-text">${richText(journalText)}</div></article>
+                    <div class="mv-card"><h3>🇫🇷 ამ ეპიზოდში</h3>
                         <div class="mv-score"><span><b>${r.ok}</b> ✅ ფრაზა</span><span><b>${r.rude}</b> 🙊 ზედმეტად თავისუფლად</span></div>
                         ${total ? `<div class="mv-bar"><i style="width:${Math.round(r.ok / total * 100)}%"></i></div>` : ""}</div>
-                    ${choices.length ? `<div class="mv-card"><h3>⏳ გადაწყვეტილებები შედეგებით</h3><ul class="mv-decs">${choices.map(c => `<li>« ${esc(c.fr)} »</li>`).join("")}</ul><p class="mv-muted">მათ შედეგებს მომდევნო დღეებში ნახავ...</p></div>` : ""}
+                    ${choices.length ? `<div class="mv-card"><h3>⏳ გადაწყვეტილებები შედეგებით</h3><ul class="mv-decs">${choices.map(c => `<li>« ${esc(c.fr)} »</li>`).join("")}</ul><p class="mv-muted">მათ შედეგებს მომდევნო ეპიზოდებში ნახავ...</p></div>` : ""}
                     ${rels.length ? `<div class="mv-card"><h3>❤ ურთიერთობები</h3>${rels.map(([k, v]) => `<div class="mv-relrow">${portrait(k)}<b>${esc(nameOf(k))}</b><span class="${v > 0 ? "up" : "down"}">${v > 0 ? "+" + v : v}</span><span class="mv-hearts">${hearts(st.rel[k])}</span></div>`).join("")}</div>` : ""}
                 </div>
                 <div class="mv-sum-btns">
                     <button class="mv-btn mv-btn-ghost" id="mvToHome"><i class="fa-solid fa-calendar-days"></i> მენიუ</button>
-                    ${next ? `<button class="mv-btn mv-btn-big" id="mvNextDay"><i class="fa-solid fa-play"></i> დღე ${day + 1} — დაწყება</button>` : ""}
+                    ${next ? `<button class="mv-btn mv-btn-big" id="mvNextDay"><i class="fa-solid fa-play"></i> ეპიზოდი ${day + 1} — დაწყება</button>` : ""}
                 </div>
             </div>`;
         $("#mvToHome", root).onclick = () => renderHome("days");

@@ -86,6 +86,7 @@
         // the latest copy from the server (the copy inside the session on this device can be old)
         try { const { data: fresh } = (await withTimeout(_supabase.auth.getUser(), 5000)) || {}; if (fresh && fresh.user) user = fresh.user; } catch (e) {}
         uid = user ? user.id : "guest";
+        tester = await isTester(user && user.email);
         const remote = (user && user.user_metadata && user.user_metadata.mavie) || null;
         const local = lsGet("state", null);
         // the copy with the most recent restart / replay wins; otherwise the most advanced one (another device may be ahead)
@@ -105,6 +106,17 @@
     }
     let remoteTimer = null;
     let allowLess = false;   // true only for a real restart ("Supprimer")
+    // the teacher's TEST account: replay any episode + change the big choices without replaying.
+    // Only the SHA-256 fingerprint of the e-mail is written here (the address itself stays private).
+    const TESTER = "8cc36f90043cd4f8b9f54db6c401c37c6d3f8e5860c5dcf8daaeb5a086c3315c";
+    let tester = false;
+    async function isTester(email) {
+        try {
+            if (!email || !(window.crypto && crypto.subtle)) return false;
+            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(email).trim().toLowerCase()));
+            return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("") === TESTER;
+        } catch (e) { return false; }
+    }
     async function saveState(now) {
         lsSet("state", st);
         const push = async () => {
@@ -709,7 +721,8 @@ RULES:
         if (play) play.onclick = () => playDay(st.day);
         if (soon && play) play.remove();
         body().querySelectorAll(".mv-tab").forEach(b => b.onclick = () => renderHome(b.dataset.tab));
-        body().querySelectorAll(".mv-day.is-done").forEach(b => b.onclick = () => askReplay(+b.dataset.d));
+        body().querySelectorAll(".mv-day.is-done").forEach(b => b.onclick = () => tester ? askReplay(+b.dataset.d) : openJournalAt(+b.dataset.d));
+        body().querySelectorAll(".mv-test-opt").forEach(b => b.onclick = () => setMajor(+b.dataset.d, b.dataset.scene, b.dataset.flag));
         body().querySelectorAll(".mv-day.is-now").forEach(b => b.onclick = () => playDay(st.day));
         body().querySelectorAll(".mv-person[data-id]").forEach(b => b.onclick = () => b.classList.toggle("is-open"));
         if (!finished) prefetch(st.day);
@@ -757,7 +770,9 @@ RULES:
                 return `<button class="mv-day ${done ? "is-done" : cur ? "is-now" : "is-off"}" data-d="${p.d}" ${done || cur ? "" : "disabled"} title="${esc(p.title)}">
                     <b>${p.d}</b><small>${done ? "✓" : cur ? "▶" : !avail(p.d) && p.d >= st.day ? "✨" : "🔒"}</small></button>`;
             }).join("")}</div>
-            ${st.done ? `<p class="mv-muted mv-replay-hint"><i class="fa-solid fa-rotate-left"></i> დააჭირე დასრულებულ ეპიზოდს (✓), რომ ხელახლა ითამაშო. ამ ეპიზოდისა და მომდევნოების პროგრესი წაიშლება.</p>` : ""}
+            ${st.done && tester ? `<p class="mv-muted mv-replay-hint"><i class="fa-solid fa-rotate-left"></i> დააჭირე დასრულებულ ეპიზოდს (✓), რომ ხელახლა ითამაშო. ამ ეპიზოდისა და მომდევნოების პროგრესი წაიშლება.</p>` : ""}
+            ${st.done && !tester ? `<p class="mv-muted mv-replay-hint"><i class="fa-solid fa-book-open"></i> დააჭირე დასრულებულ ეპიზოდს (✓), რომ მისი დღიური წაიკითხო.</p>` : ""}
+            ${tester ? testerHtml() : ""}
             ${(() => {
                 const rows = [];
                 for (let d = 1; d <= (st.done || 0); d++) majorChoices(d).forEach(t => rows.push(`<li><em>ეპიზოდი ${d}</em>« ${esc(t)} »</li>`));
@@ -1352,8 +1367,56 @@ RULES:
     }
     function nextScene() { run.pos++; saveRun(); showCurrent(); }
 
+    function openJournalAt(d) {
+        homeTab = "journal"; renderHome();
+        const el = $("#mvJ" + d, root); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    // ---------- TEST account only: change the big choices of finished episodes without replaying ----------
+    function testerHtml() {
+        const rows = [];
+        for (let d = 1; d <= (st.done || 0); d++) {
+            (SCRIPTS[d] || []).filter(sc => sc.major && visible(sc)).forEach(sc => {
+                rows.push(`<div class="mv-test-row"><em>ეპიზოდი ${d}</em><div class="mv-test-opts">${(sc.choices || []).filter(c => c.flag).map(c =>
+                    `<button class="mv-test-opt ${st.flags[c.flag] === d ? "is-on" : ""}" data-d="${d}" data-scene="${esc(sc.id)}" data-flag="${esc(c.flag)}">${esc(fill(c.fr))}</button>`).join("")}</div></div>`);
+            });
+        }
+        if (!rows.length) return "";
+        return `<div class="mv-card mv-test"><h3><i class="fa-solid fa-flask"></i> ტესტი: დიდი გადაწყვეტილებების შეცვლა</h3>
+            <small class="mv-muted">მხოლოდ შენ ხედავ ამას. შეცვლისას შემდეგი ეპიზოდების ის არჩევანი, რომელიც ახალ გზას აღარ ეკუთვნის, იშლება. თუ ახალი არჩევანი გამოჩნდა არჩევის გარეშე, აქვე აირჩიე.</small>
+            ${rows.join("")}</div>`;
+    }
+    async function setMajor(d, sceneId, flag) {
+        const sc = (SCRIPTS[d] || []).find(x => x.id === sceneId);
+        if (!sc) return;
+        (sc.choices || []).forEach(c => { if (c.flag && st.flags[c.flag] === d) delete st.flags[c.flag]; });
+        st.flags[flag] = d;
+        // the later episodes: forget the choices of scenes that are not on the new path any more
+        for (let pass = 0; pass < 4; pass++) {
+            let changed = false;
+            for (let e = d; e <= (st.done || 0); e++) {
+                const flagsOf = x => [x.flag, ...(x.choices || []).map(c => c.flag)].filter(Boolean);
+                const ownUnless = x => x.unless && flagsOf(x).includes(x.unless);   // "unless" its own flag: still on the path
+                const onPath = x => (!x.requires || has(x.requires)) && (!x.unless || ownUnless(x) || !has(x.unless));
+                const keep = new Set((SCRIPTS[e] || []).filter(onPath).flatMap(flagsOf));   // a flag that a scene of the path can give
+                (SCRIPTS[e] || []).filter(x => !onPath(x)).flatMap(flagsOf).forEach(f => {
+                    if (st.flags[f] === e && !keep.has(f) && !(e === d && f === flag)) { delete st.flags[f]; changed = true; }
+                });
+            }
+            if (!changed) break;
+        }
+        // the journal pages from this episode on are written again from the new choices
+        const journal = lsGet("journal", {});
+        Object.keys(journal).forEach(e => { if (+e >= d) delete journal[e]; });
+        lsSet("journal", journal);
+        allowLess = true;
+        st.resetAt = Date.now();
+        await saveState(true);
+        renderHome("days");
+    }
+
     // ---------- replay a finished episode: this episode and ALL the later ones are erased ----------
     function askReplay(d) {
+        if (!tester) return openJournalAt(d);
         const last = st.done || d;
         const range = last > d ? `${d}–${last}` : `${d}`;
         const box = document.createElement("div");

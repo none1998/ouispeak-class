@@ -530,7 +530,8 @@ RULES:
     // scenes), music: "stop" stops it, sfx: "sonnette" = the door bell. Every MAJOR (split screen)
     // choice plays the cinematic music on repeat.
     const SND = { cozy: "audio/mavie/cafe.mp3", drama: "audio/mavie/choix.mp3", choix: "audio/mavie/choix.mp3", sonnette: "audio/mavie/sonnette.mp3",
-                  joyeux: "audio/mavie/joyeux.mp3", triste: "audio/mavie/triste.mp3", tension: "audio/mavie/tension.mp3", horreur: "audio/mavie/horreur.mp3" };
+                  joyeux: "audio/mavie/joyeux.mp3", triste: "audio/mavie/triste.mp3", tension: "audio/mavie/tension.mp3", horreur: "audio/mavie/horreur.mp3",
+                  pluie: "audio/mavie/pluie.mp3", reve: "audio/mavie/reve.mp3", mystere: "audio/mavie/mystere.mp3", poursuite: "audio/mavie/poursuite.mp3" };
     const VOL = 0.5;
     let soundOn = (() => { try { return localStorage.getItem("mavie_sound") !== "off"; } catch (e) { return true; } })();
     let music = null, wantMusic = "", splitOn = false, sceneSeq = 0;

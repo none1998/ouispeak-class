@@ -74,7 +74,7 @@ window.MAVIE_STORY = (function () {
         { d: 1, title: "Un matin froid", endPlace: "cafe", endTime: "matin", flags: { drink_cafe: "made herself a coffee", drink_the: "made herself a tea", invited_catherine: "invited Madame Robert in right away", excuse_catherine: "wanted to say goodbye because the flat was messy", helped_chloe: "helped the red-haired girl (Chloé) pick up her papers at the café — Chloé was rude", ignored_chloe: "did not help the red-haired girl (Chloé) who bumped into her at the café", read_book: "read a book at the café", listened_music: "listened to music looking out of the café window" } },
         { d: 2, title: "Une visite nocturne", endPlace: "appart", endTime: "nuit", flags: { opened_door: "opened the door at 4 a.m. right away", waited_door: "stayed silent behind the door (was scared, thought of taking a knife)", cat_home: "took in a lost black cat (red collar) for the night", knows_chloe: "the cat belongs to Chloé (the red-haired girl), who lives upstairs", cancel_catherine: "cancelled the coffee with Catherine to go to the café with Chloé", cancel_chloe: "cancelled the café with Chloé to have coffee with Catherine" } },
         { d: 3, title: "{cancel_catherine:Premier concert|Seize heures douze}", endPlace: "{cancel_catherine:cafe|catherine}", endTime: "{cancel_catherine:soir|matin}", endImage: "{cancel_catherine:img/mavie/bistro-scene.jpg|img/mavie/catherine-salon.jpg}", flags: { cafe_cerise: "coffee + cherry cake at Catherine's", the_coco: "tea + coconut cake at Catherine's", horloges_proposees: "offered to restart Catherine's stopped clocks (she refused)", corrige_helene: "told Catherine she is Pauline, not Hélène", joue_helene: "answered as Hélène (Catherine's daughter) to comfort her", invite_appart: "invited Catherine to come and see her old apartment", c_creme: "café crème at the café with Chloé", c_chocolat: "hot chocolate at the café with Chloé", c_chante_seule: "told Chloé she sings alone at home", c_timide: "told Chloé she is too shy to sing in public", pauline_chante: "sang in Chloé's place on the café's little stage (Friday evening)", chloe_chante: "let Chloé sing on the café's stage despite her fever", lettres_henri: "Catherine receives a letter signed 'H.' every week since Henri's death (3 years); she believes it is Henri. SECRET (do not reveal yet): the letters are written by Hélène, her daughter. This morning's letter mentions Pauline ('a pretty first name')." } },
-        { d: 4, title: "Les toits de Paris", endPlace: "{chez_thomas:cafe|escalier}", endTime: "nuit", endImage: "{chez_thomas:img/mavie/cafe-nuit.jpg|img/mavie/hall-nuit.jpg}", flags: { d4_cafe: "strong coffee on a rainy morning", d4_lait: "hot milk with honey and cinnamon on a rainy morning", whisky_oui: "drank a sip of Chloé's grandfather's whisky on the rooftop", whisky_non: "refused the whisky on the rooftop (tea from Chloé's thermos)", suivi_ombre: "followed the mysterious man in black who posts the 'H.' letters — he saw them and they lost him; back in the hall they found his letter in Catherine's mailbox; at the end Thomas wrote 'Vous venez ?' and Chloé answered 'Oui, on arrive !' (they go to Thomas next)", lettre_lue: "read the letter in Catherine's mailbox: 'Ma belle, comme tu me manques. Si seulement je pouvais venir te serrer encore dans mes bras. Mais ne t'inquiète pas, ce moment viendra bientôt… — H.' and put it back", lettre_laissee: "left the letter in Catherine's mailbox without reading it", chez_thomas: "went to see Thomas instead of following the person in black: the person came to the café asking about Pauline and left an envelope 'Pour Pauline — H.'", lettre_ouverte: "opened the envelope: 'Ne dites rien à Catherine. Pas encore. — H.'", lettre_fermee: "kept the envelope closed until tomorrow", d4_pardon: "Chloé forgave Pauline for cancelling; Pauline learned Thomas is her brother and that she sings at the café every Friday" } }
+        { d: 4, title: "Les toits de Paris", endPlace: "cafe", endTime: "nuit", endImage: "img/mavie/cafe-nuit.jpg", flags: { d4_cafe: "strong coffee on a rainy morning", d4_lait: "hot milk with honey and cinnamon on a rainy morning", whisky_oui: "drank a sip of Chloé's grandfather's whisky on the rooftop", whisky_non: "refused the whisky on the rooftop (tea from Chloé's thermos)", suivi_ombre: "followed the mysterious man in black who posts the 'H.' letters — he saw them and they lost him; back in the hall they found his letter in Catherine's mailbox; at the end Thomas wrote 'Vous venez ?' and Chloé answered 'Oui, on arrive !' (then they go to Thomas, who gives Pauline the envelope too)", lettre_lue: "read the letter in Catherine's mailbox: 'Ma belle, comme tu me manques. Si seulement je pouvais venir te serrer encore dans mes bras. Mais ne t'inquiète pas, ce moment viendra bientôt… — H.' and put it back", lettre_laissee: "left the letter in Catherine's mailbox without reading it", chez_thomas: "went to see Thomas instead of following the person in black: the person came to the café asking about Pauline and left an envelope 'Pour Pauline — H.'", lettre_ouverte: "opened the envelope: 'Ne dites rien à Catherine. Pas encore. — H.'", lettre_fermee: "kept the envelope closed until tomorrow", d4_pardon: "Chloé forgave Pauline for cancelling; Pauline learned Thomas is her brother and that she sings at the café every Friday" } }
     ];
 
     // ---------- DAY 1 ----------
@@ -965,10 +965,10 @@ window.MAVIE_STORY = (function () {
           think: ["On n'a rien trouvé… et il nous a vues.", "Qu'est-ce que Thomas veut nous dire de si urgent ?"] },
 
         // ----- path 2: they go to Thomas… and he has something for Pauline -----
-        { id: "d4_thomas", place: "cafe", time: "nuit", mood: "tense", image: "img/mavie/cafe-nuit.jpg", requires: "chez_thomas",
-          narration: "კაფე უკვე დაკეტილი იყო, სკამები მაგიდებზე ამოებრუნებინათ, შიგნით მხოლოდ რამდენიმე ნათურა ენთო. თომა დახლთან იდგა — სერიოზული, მისთვის სრულიად უჩვეულოდ სერიოზული.",
+        { id: "d4_thomas", place: "cafe", time: "nuit", mood: "tense", image: "img/mavie/cafe-nuit.jpg", music: "mystere",
+          narration: "{suivi_ombre:კაფემდე სირბილით მივედით. |}კაფე უკვე დაკეტილი იყო, სკამები მაგიდებზე ამოებრუნებინათ, შიგნით მხოლოდ რამდენიმე ნათურა ენთო. თომა დახლთან იდგა — სერიოზული, მისთვის სრულიად უჩვეულოდ სერიოზული.",
           lines: [
-            { who: "thomas", mood: "doubted", fr: "Ah, enfin ! Fermez la porte derrière vous." },
+            { who: "thomas", mood: "doubted", fr: "{suivi_ombre:Ah, enfin ! Ça fait une heure que je vous attends ! Fermez la porte derrière vous.|Ah, enfin ! Fermez la porte derrière vous.}" },
             { who: "chloe", mood: "doubted", fr: "Thomas, tu nous fais peur. Qu'est-ce qui se passe ?" },
             { who: "thomas", mood: "doubted", fr: "Cet après-midi, un type est venu ici. Tout en noir, une capuche… Je n'ai même pas vu son visage. Il n'a rien commandé." },
             { who: "thomas", mood: "normal", fr: "Il m'a posé des questions sur toi, Pauline. Ton nom. Ton étage. Depuis quand tu habites ici." },
@@ -977,18 +977,18 @@ window.MAVIE_STORY = (function () {
           ],
           next: "გაგრძელება" },
 
-        { id: "d4_enveloppe", place: "cafe", time: "nuit", mood: "mystery", image: "img/mavie/cafe-nuit.jpg", music: "horreur", requires: "chez_thomas",
+        { id: "d4_enveloppe", place: "cafe", time: "nuit", mood: "mystery", image: "img/mavie/cafe-nuit.jpg", music: "horreur",
           narration: "თომამ დახლზე თეთრი კონვერტი დადო. ზედ ლამაზი, დახრილი ხელით ეწერა: « Pour Pauline ». ქვედა კუთხეში კი — მხოლოდ ერთი ასო: « H. »",
           lines: [
             { who: "chloe", mood: "doubted", fr: "“H.”… Comme sur les lettres de Catherine." },
             { who: "pauline", mood: "doubted", fr: "Pour moi… Mais pourquoi moi ?" },
-            { who: "chloe", mood: "doubted", fr: "Et ce soir, sur le toit, on a vu quelqu'un en noir devant notre porte. Thomas… c'était le même type." },
+            { who: "chloe", mood: "doubted", fr: "{suivi_ombre:Thomas… ce soir, on l'a vu devant notre porte. On l'a suivi, mais il nous a semées. C'était le même type.|Et ce soir, sur le toit, on a vu quelqu'un en noir devant notre porte. Thomas… c'était le même type.}" },
             { who: "thomas", mood: "normal", fr: "Je ne l'ai pas ouverte. C'est à toi de décider, Pauline." }
           ],
           think: "Mes mains tremblent…",
           next: "გაგრძელება" },
 
-        { id: "d4_ouvrir", place: "appart", time: "nuit", mood: "mystery", image: "img/mavie/salon-nuit.jpg", music: "mystere", requires: "chez_thomas",
+        { id: "d4_ouvrir", place: "appart", time: "nuit", mood: "mystery", image: "img/mavie/salon-nuit.jpg", music: "mystere",
           narration: "შუაღამე იყო, როცა სახლში დავბრუნდი. დივანზე ჩამოვჯექი. კონვერტი წინ, მაგიდაზე იდო… და მე მას ვუყურებდი.",
           think: "Je l'ouvre maintenant… ou j'attends demain, avec Chloé et Thomas ?",
           choices: [
@@ -1018,12 +1018,11 @@ window.MAVIE_STORY = (function () {
                 ? `En rentrant, on a vu **sa lettre** dans la boîte de Catherine. L'enveloppe n'était pas collée… **On l'a lue** : « Ma belle, comme tu me manques. Si seulement je pouvais venir te serrer encore dans mes bras. Mais ne t'inquiète pas, ce moment viendra bientôt… — H. » **Une promesse ou une menace ?**`
                 : `En rentrant, on a vu **sa lettre** dans la boîte de Catherine. **On ne l'a pas lue** : elle est pour Catherine, pas pour nous.`);
             p.push(`Thomas a encore écrit : « Vous venez ? » Chloé a répondu : **« Oui, on arrive ! »**`);
-        } else {
-            p.push(`On est allées voir **Thomas**. Ce type en noir est venu au café, il a posé **des questions sur moi**… et il a laissé **une enveloppe pour moi**, signée **« H. »**.`);
-            p.push(flags.lettre_ouverte
-                ? `Je l'ai ouverte : **« Ne dites rien à Catherine. Pas encore. »** Pourquoi ? Qu’est-ce qu’on ne doit pas lui dire ?`
-                : `Je ne l'ai pas encore ouverte. Elle est dans mon tiroir… **Demain**, avec Chloé et Thomas.`);
         }
+        p.push(`${flags.suivi_ombre ? "Au café" : "On est allées voir **Thomas**. Au café"}, il nous a raconté : ce type en noir est venu cet après-midi, il a posé **des questions sur moi**… et il a laissé **une enveloppe pour moi**, signée **« H. »**.`);
+        p.push(flags.lettre_ouverte
+            ? `Je l'ai ouverte : **« Ne dites rien à Catherine. Pas encore. »** Pourquoi ? Qu’est-ce qu’on ne doit pas lui dire ?`
+            : `Je ne l'ai pas encore ouverte. Elle est dans mon tiroir… **Demain**, avec Chloé et Thomas.`);
         return p.join("\n\n");
     }
 

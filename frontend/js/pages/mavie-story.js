@@ -876,13 +876,14 @@ window.MAVIE_STORY = (function () {
           next: "გაგრძელება" },
         // Pauline already knows it (she was at Catherine's in Episode 3): she tells it to Chloé
         { id: "d4_histoire_c", place: "toit", time: "nuit", mood: "mystery", image: "img/mavie/toit-silhouette.jpg", box: "top", requires: "lettres_henri",
-          narration: "ერთბაშად ყველაფერი გამახსენდა: გაჩერებული საათები, მესამე ფინჯანი, წერილები… და ქლოეს ჩურჩულით ვუთხარი.",
+          narration: "ქლოემ ხმას დაუწია და ჩურჩულით დაიწყო ამბავი, რომელიც მთელმა სახლმა იცოდა… მე კი ყოველ მის სიტყვაზე გული უფრო და უფრო მიჩქარდებოდა.",
           lines: [
-            { who: "pauline", mood: "doubted", fr: "Chloé… Les lettres de Catherine. Celles qui sont signées “H.”" },
-            { who: "chloe", mood: "doubted", fr: "Tu es au courant, toi aussi ?" },
+            { who: "chloe", mood: "normal", fr: "Tu connais Madame Robert ? Catherine, la dame tout en haut… Chaque semaine, elle reçoit une lettre. Signée seulement : “H.”" },
+            { who: "pauline", mood: "doubted", fr: "Attends… Quoi ?! Tu es au courant, toi aussi ?!" },
+            { who: "chloe", mood: "doubted", fr: "Toi aussi ?! Mais… comment tu sais ça, toi ? Tu viens d'arriver !" },
             { who: "pauline", mood: "normal", fr: "Je suis allée chez elle, le jour où je t'ai annulée. Elle m'a tout raconté : Henri, les horloges arrêtées à seize heures douze, la troisième tasse… et les lettres." },
-            { who: "pauline", mood: "doubted", fr: "La dernière parlait de moi. “Une nouvelle voisine… un joli prénom.” Comment un mort peut savoir ça ?" },
-            { who: "chloe", mood: "angry", fr: "Un mort, non. Mais quelqu'un qui vit tout près, oui." },
+            { who: "pauline", mood: "doubted", fr: "La dernière parlait de moi. “Une nouvelle voisine… un joli prénom.” Elle croit que c'est Henri qui lui écrit." },
+            { who: "chloe", mood: "angry", fr: "Henri est mort, Pauline. Un mort n'écrit pas. Mais quelqu'un qui vit tout près, oui." },
             { who: "chloe", mood: "doubted", fr: "Ça fait des mois que je vois ce type, d'ici. Je suis sûre que c'est lui qui écrit les lettres." }
           ],
           think: "Alors ce n'est pas Henri… Quelqu'un nous observe. Quelqu'un sait que je suis là.",

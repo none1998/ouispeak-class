@@ -74,7 +74,7 @@ window.MAVIE_STORY = (function () {
         { d: 1, title: "Un matin froid", endPlace: "cafe", endTime: "matin", flags: { drink_cafe: "made herself a coffee", drink_the: "made herself a tea", invited_catherine: "invited Madame Robert in right away", excuse_catherine: "wanted to say goodbye because the flat was messy", helped_chloe: "helped the red-haired girl (Chloé) pick up her papers at the café — Chloé was rude", ignored_chloe: "did not help the red-haired girl (Chloé) who bumped into her at the café", read_book: "read a book at the café", listened_music: "listened to music looking out of the café window" } },
         { d: 2, title: "Une visite nocturne", endPlace: "appart", endTime: "nuit", flags: { opened_door: "opened the door at 4 a.m. right away", waited_door: "stayed silent behind the door (was scared, thought of taking a knife)", cat_home: "took in a lost black cat (red collar) for the night", knows_chloe: "the cat belongs to Chloé (the red-haired girl), who lives upstairs", cancel_catherine: "cancelled the coffee with Catherine to go to the café with Chloé", cancel_chloe: "cancelled the café with Chloé to have coffee with Catherine" } },
         { d: 3, title: "{cancel_catherine:Premier concert|Seize heures douze}", endPlace: "{cancel_catherine:cafe|catherine}", endTime: "{cancel_catherine:soir|matin}", endImage: "{cancel_catherine:img/mavie/bistro-scene.jpg|img/mavie/catherine-salon.jpg}", flags: { cafe_cerise: "coffee + cherry cake at Catherine's", the_coco: "tea + coconut cake at Catherine's", horloges_proposees: "offered to restart Catherine's stopped clocks (she refused)", corrige_helene: "told Catherine she is Pauline, not Hélène", joue_helene: "answered as Hélène (Catherine's daughter) to comfort her", invite_appart: "invited Catherine to come and see her old apartment", c_creme: "café crème at the café with Chloé", c_chocolat: "hot chocolate at the café with Chloé", c_chante_seule: "told Chloé she sings alone at home", c_timide: "told Chloé she is too shy to sing in public", pauline_chante: "sang in Chloé's place on the café's little stage (Friday evening)", chloe_chante: "let Chloé sing on the café's stage despite her fever", lettres_henri: "Catherine receives a letter signed 'H.' every week since Henri's death (3 years); she believes it is Henri. SECRET (do not reveal yet): the letters are written by Hélène, her daughter. This morning's letter mentions Pauline ('a pretty first name')." } },
-        { d: 4, title: "Les toits de Paris", endPlace: "{chez_thomas:cafe|rue}", endTime: "nuit", endImage: "{chez_thomas:img/mavie/cafe-nuit.jpg|img/mavie/rue-cachees.jpg}", flags: { d4_cafe: "strong coffee on a rainy morning", d4_lait: "hot milk with honey and cinnamon on a rainy morning", whisky_oui: "drank a sip of Chloé's grandfather's whisky on the rooftop", whisky_non: "refused the whisky on the rooftop (tea from Chloé's thermos)", suivi_ombre: "followed the person in black who posts the 'H.' letters — they were seen and lost the person; Thomas set a meeting at 8 a.m.", chez_thomas: "went to see Thomas instead of following the person in black: the person came to the café asking about Pauline and left an envelope 'Pour Pauline — H.'", lettre_ouverte: "opened the envelope: 'Ne dites rien à Catherine. Pas encore. Je vous expliquerai. — H.'", lettre_fermee: "kept the envelope closed until tomorrow", d4_pardon: "Chloé forgave Pauline for cancelling; Pauline learned Thomas is her brother and that she sings at the café every Friday" } }
+        { d: 4, title: "Les toits de Paris", endPlace: "{chez_thomas:cafe|escalier}", endTime: "nuit", endImage: "{chez_thomas:img/mavie/cafe-nuit.jpg|img/mavie/hall-nuit.jpg}", flags: { d4_cafe: "strong coffee on a rainy morning", d4_lait: "hot milk with honey and cinnamon on a rainy morning", whisky_oui: "drank a sip of Chloé's grandfather's whisky on the rooftop", whisky_non: "refused the whisky on the rooftop (tea from Chloé's thermos)", suivi_ombre: "followed the mysterious man in black who posts the 'H.' letters — he saw them and they lost him; back in the hall they found his letter in Catherine's mailbox; at the end Thomas wrote 'Vous venez ?' and Chloé answered 'Oui, on arrive !' (they go to Thomas next)", lettre_lue: "read the letter in Catherine's mailbox: 'Ma belle, comme tu me manques. Si seulement je pouvais venir te serrer encore dans mes bras. Mais ne t'inquiète pas, ce moment viendra bientôt… — H.' and put it back", lettre_laissee: "left the letter in Catherine's mailbox without reading it", chez_thomas: "went to see Thomas instead of following the person in black: the person came to the café asking about Pauline and left an envelope 'Pour Pauline — H.'", lettre_ouverte: "opened the envelope: 'Ne dites rien à Catherine. Pas encore. Je vous expliquerai. — H.'", lettre_fermee: "kept the envelope closed until tomorrow", d4_pardon: "Chloé forgave Pauline for cancelling; Pauline learned Thomas is her brother and that she sings at the café every Friday" } }
     ];
 
     // ---------- DAY 1 ----------
@@ -727,7 +727,7 @@ window.MAVIE_STORY = (function () {
           narration: "ფინჯნით ხელში დივანზე მოვკალათდი, როცა ტელეფონმა გაიწკრიალა. ქლოე იყო.",
           lines: [{ who: "chloe", mood: "smiling", fr: "Coucou ! Ma gorge va beaucoup mieux. On se retrouve devant le café à seize heures ? Et ce soir… je veux te montrer mon endroit secret." }],
           choices: [
-            { fr: "Avec plaisir ! Un endroit secret ? Tu m'intrigues…", rel: { chloe: 1 },
+            { fr: "Un endroit secret ? D'accord, je viens !", rel: { chloe: 1 },
               replies: [{ who: "chloe", mood: "smiling", fr: "Tu verras ! Prends un pull bien chaud." }] },
             { fr: "Seize heures, parfait. Tu es sûre que tu es guérie ?",
               replies: [{ who: "chloe", mood: "smiling", fr: "Presque ! Ne t'inquiète pas, maman Pauline. Et prends un pull bien chaud." }] }
@@ -773,7 +773,7 @@ window.MAVIE_STORY = (function () {
           lines: [{ who: "chloe", mood: "smiling", fr: "Tu sais ce que j'aime le plus à Paris ? Quand il vient de pleuvoir. Tout brille. On dirait que la ville vient de se laver le visage." }],
           choices: [
             { fr: "Moi aussi, j'adore la pluie. Je peux l'écouter pendant des heures.", rel: { chloe: 1 },
-              replies: [{ who: "chloe", mood: "smiling", fr: "Une amoureuse de la pluie ! Je savais qu'on allait bien s'entendre." }] },
+              replies: [{ who: "chloe", mood: "smiling", fr: "Enfin quelqu'un de normal ! Thomas, lui, déteste la pluie." }] },
             { fr: "Moi, je préfère le soleil… mais ce soir, c'est vrai, c'est magique.",
               replies: [{ who: "chloe", mood: "smiling", fr: "Attends de voir la suite. Le meilleur, c'est pour la fin." }] }
           ] },
@@ -786,14 +786,14 @@ window.MAVIE_STORY = (function () {
             { who: "pauline", mood: "doubted", fr: "Il est où, ton endroit secret ?" },
             { who: "chloe", mood: "smiling", fr: "Juste au-dessus de nos têtes. Sur le toit de notre immeuble ! C'est là que je vais quand j'ai besoin de respirer." }
           ],
-          think: "Sur le toit ? La nuit ? Elle est complètement folle… J'adore.",
+          think: "Sur le toit ? La nuit ? Elle est un peu folle, cette fille…",
           next: "ავყვეთ ზემოთ" },
 
         { id: "d4_toit", place: "toit", time: "nuit", mood: "cozy", image: "img/mavie/toit-rires.jpg", music: "reve",
           narration: "ბოლო სართულამდე ფეხაკრეფით ავედით და კატრინის კარს ჩუმად ჩავუარეთ. ქლოემ პატარა რკინის კარი გააღო… და პარიზი ჩემს ფეხებთან გადაიშალა. ბუხრის მილზე ნათურების გირლიანდა ეკიდა, ძირს ბალიშები და პლედი ეწყო. შორს ეიფელის კოშკი ბრწყინავდა.",
           lines: [
             { who: "pauline", mood: "smiling", fr: "Oh là là… Chloé, c'est magnifique !" },
-            { who: "chloe", mood: "smiling", fr: "Bienvenue chez moi. Enfin… chez moi, là-haut. C'est moi qui ai accroché les lumières. Personne ne monte jamais ici." },
+            { who: "chloe", mood: "smiling", fr: "Voilà ! Thomas et moi, on a accroché ces lumières il y a des années. Les voisins ne montent jamais ici." },
             { who: "pauline", mood: "smiling", fr: "Tu viens souvent ?" },
             { who: "chloe", mood: "smiling", fr: "Presque tous les soirs. C'est ici que j'écris mes chansons." }
           ],
@@ -802,15 +802,15 @@ window.MAVIE_STORY = (function () {
         { id: "d4_whisky", place: "toit", time: "nuit", mood: "cozy", image: "img/mavie/toit-whisky.jpg",
           narration: "პლედზე ჩამოვსხედით. ქლოემ ჩანთაში ხელი ჩაყო და პატარა ბოთლი ამოიღო — ვისკი.",
           lines: [
-            { who: "chloe", mood: "smiling", fr: "Pour se réchauffer… Une petite gorgée ? C'est le whisky de mon grand-père. Je le garde pour les grandes occasions." },
-            { who: "pauline", mood: "doubted", fr: "Et c'est une grande occasion, ce soir ?" },
-            { who: "chloe", mood: "smiling", fr: "C'est la première fois que je montre mon toit à quelqu'un. Alors oui, c'est une grande occasion !" }
+            { who: "chloe", mood: "smiling", fr: "Pour se réchauffer… Une petite gorgée ? C'est le whisky de mon grand-père. Avec Thomas, on le sort quand il fait trop froid là-haut." },
+            { who: "pauline", mood: "doubted", fr: "Du whisky ? Sur un toit ? Tu es sérieuse ?" },
+            { who: "chloe", mood: "smiling", fr: "Une seule gorgée, hein ! Ce n'est pas une soirée étudiante." }
           ],
           choices: [
             { fr: "Allez, une petite gorgée !", flag: "whisky_oui",
               replies: [
                 { who: "pauline", mood: "disgusted", fr: "Ouh… Ça brûle !" },
-                { who: "chloe", mood: "smiling", fr: "Ha ha ! Si tu voyais ta tête ! Attends deux minutes, tu vas avoir chaud, tu vas voir." }
+                { who: "chloe", mood: "smiling", fr: "Ha ha ! Tu fais la même tête que Thomas la première fois ! Attends deux minutes, tu vas avoir chaud." }
               ],
               think: "Ça brûle… mais c'est vrai, j'ai déjà moins froid." },
             { fr: "Non merci, je préfère rester sage ce soir.", flag: "whisky_non",
@@ -833,16 +833,16 @@ window.MAVIE_STORY = (function () {
           ],
           choices: [
             { fr: "J'ai tout perdu… alors j'ai voulu tout recommencer.", rel: { chloe: 1 },
-              replies: [{ who: "chloe", mood: "smiling", fr: "Alors on se ressemble. Ici, sur ce toit, on recommence toutes les deux." }] },
+              replies: [{ who: "chloe", mood: "smiling", fr: "Paris, c'est parfait pour ça. Ici, personne ne te demande d'où tu viens." }] },
             { fr: "C'est une longue histoire. Je te la raconterai un autre soir.",
-              replies: [{ who: "chloe", mood: "smiling", fr: "Je retiens ! Un autre soir, ici, même heure." }] }
+              replies: [{ who: "chloe", mood: "smiling", fr: "Pas de souci. Quand tu veux." }] }
           ] },
 
         // first the message from Thomas…
         { id: "d4_message", place: "toit", time: "nuit", mood: "tense", image: "img/mavie/toit-message.jpg", music: "mystere",
           narration: "უცებ ქლოეს ტელეფონი აზუზუნდა. ეკრანზე ეწერა: თომა. 22:14.",
           lines: [
-            { who: "thomas", mood: "doubted", fr: "“Tu peux venir là tout de suite avec Pauline ? Je veux vous parler d'un truc.”" },
+            { who: "thomas", mood: "doubted", fr: "“Tu peux venir là tout de suite avec Pauline ? Je veux vous parler d'un truc. C'est urgent.”" },
             { who: "chloe", mood: "doubted", fr: "À cette heure-ci ? Il ne m'écrit jamais comme ça…" },
             { who: "pauline", mood: "doubted", fr: "Il est où ?" },
             { who: "chloe", mood: "normal", fr: "Au café, sûrement. Il ferme à dix heures et demie." }
@@ -856,7 +856,7 @@ window.MAVIE_STORY = (function () {
           lines: [
             { who: "chloe", mood: "doubted", fr: "Pauline… Regarde, en bas. Devant la porte." },
             { who: "pauline", mood: "doubted", fr: "Qui c'est ?" },
-            { who: "chloe", mood: "angry", fr: "Encore lui… ou elle. Je ne sais même pas. Ça vient chaque semaine. Toujours la nuit. Toujours en noir." }
+            { who: "chloe", mood: "angry", fr: "Encore lui. Il vient chaque semaine. Toujours la nuit. Toujours en noir." }
           ],
           next: "გაგრძელება" },
 
@@ -870,7 +870,7 @@ window.MAVIE_STORY = (function () {
             { who: "chloe", mood: "doubted", fr: "Et chaque semaine, elle reçoit une lettre. Une lettre signée seulement : “H.”" },
             { who: "pauline", mood: "doubted", fr: "H… comme Henri ?" },
             { who: "chloe", mood: "angry", fr: "C'est ce qu'elle croit. Elle les lit, elle les relit, elle les garde toutes. Elle pense que son mari lui écrit… de là-haut." },
-            { who: "chloe", mood: "doubted", fr: "Moi, je ne crois pas aux fantômes. Je suis sûre que c'est cette ombre, en bas, qui écrit les lettres." }
+            { who: "chloe", mood: "doubted", fr: "Moi, je ne crois pas aux fantômes. Je suis sûre que c'est ce type, en bas, qui écrit les lettres." }
           ],
           think: "Quelqu'un joue avec le cœur d'une vieille dame… ou quelqu'un essaie de la protéger ?",
           next: "გაგრძელება" },
@@ -883,23 +883,23 @@ window.MAVIE_STORY = (function () {
             { who: "pauline", mood: "normal", fr: "Je suis allée chez elle, le jour où je t'ai annulée. Elle m'a tout raconté : Henri, les horloges arrêtées à seize heures douze, la troisième tasse… et les lettres." },
             { who: "pauline", mood: "doubted", fr: "La dernière parlait de moi. “Une nouvelle voisine… un joli prénom.” Comment un mort peut savoir ça ?" },
             { who: "chloe", mood: "angry", fr: "Un mort, non. Mais quelqu'un qui vit tout près, oui." },
-            { who: "chloe", mood: "doubted", fr: "Ça fait des mois que je vois cette ombre, d'ici. Je suis sûre que c'est elle qui écrit les lettres." }
+            { who: "chloe", mood: "doubted", fr: "Ça fait des mois que je vois ce type, d'ici. Je suis sûre que c'est lui qui écrit les lettres." }
           ],
           think: "Alors ce n'est pas Henri… Quelqu'un nous observe. Quelqu'un sait que je suis là.",
           next: "გაგრძელება" },
 
         // the MAJOR choice: follow the shadow, or go to Thomas who is waiting
         { id: "d4_dilemme", place: "toit", time: "nuit", mood: "tense", image: "img/mavie/toit-silhouette.jpg", box: "top", major: true,
-          narration: "ქვემოთ ჩრდილი ნელა დაიძრა ქუჩის ბოლოსკენ. ქლოეს ტელეფონი ისევ აზუზუნდა — ისევ თომა: « Vous venez ? C'est important. » ქლოემ ჯერ ტელეფონს დახედა, მერე ქუჩას… მერე მე.",
+          narration: "ქვემოთ ჩრდილი ნელა დაიძრა ქუჩის ბოლოსკენ. ქლოეს ტელეფონი ისევ აზუზუნდა — ისევ თომა: « Vous venez ? C'est vraiment urgent. » ქლოემ ჯერ ტელეფონს დახედა, მერე ქუჩას… მერე მე.",
           lines: [
-            { who: "chloe", mood: "doubted", fr: "Si on la suit maintenant, on saura peut-être enfin qui c'est. Mais Thomas… il ne m'a jamais écrit “c'est important”. Jamais." },
+            { who: "chloe", mood: "doubted", fr: "Si on le suit maintenant, on saura peut-être enfin qui c'est. Mais Thomas… il ne m'a jamais écrit “urgent”. Jamais." },
             { who: "chloe", mood: "angry", fr: "C'est toi qui décides, Pauline. Vite !" }
           ],
           choices: [
-            { fr: "On suit l'ombre", action: true, icon: "fa-user-secret", img: "img/mavie/toit-silhouette.jpg", flag: "suivi_ombre", consequence: true,
-              replies: [{ who: "chloe", mood: "angry", fr: "Vite, avant qu'on la perde ! Thomas attendra." }] },
+            { fr: "On va suivre le mec mystérieux", action: true, icon: "fa-user-secret", img: "img/mavie/toit-silhouette.jpg", flag: "suivi_ombre", consequence: true,
+              replies: [{ who: "chloe", mood: "angry", fr: "Vite, avant qu'on le perde ! Thomas attendra." }] },
             { fr: "On va voir Thomas", action: true, icon: "fa-mug-hot", img: "img/mavie/toit-message.jpg", face: "thomas", flag: "chez_thomas", consequence: true,
-              replies: [{ who: "chloe", mood: "doubted", fr: "Tu as raison… Thomas d'abord. Mais cette ombre, on la retrouvera." }] }
+              replies: [{ who: "chloe", mood: "doubted", fr: "Tu as raison… Thomas d'abord. Mais ce type, on le retrouvera." }] }
           ] },
 
         // ----- path 1: they follow the shadow… and lose it -----
@@ -910,26 +910,59 @@ window.MAVIE_STORY = (function () {
             { who: "pauline", mood: "doubted", fr: "On nous a vues ?" },
             { who: "chloe", mood: "doubted", fr: "Je ne sais pas… Ne bouge pas. Ne respire même pas." }
           ],
-          think: "Mon cœur bat si fort… Cette ombre va l'entendre.",
+          think: "Mon cœur bat si fort… Il va l'entendre.",
           next: "გაგრძელება" },
 
         { id: "d4_perdue", place: "rue", time: "nuit", mood: "tense", image: "img/mavie/rue-cachees.jpg", box: "top", requires: "suivi_ombre",
           narration: "რამდენიმე წამი ჩრდილი უძრავად იდგა. მერე ისევ დაიძრა… ჯერ ნელა, მერე სულ უფრო სწრაფად, და კუთხეში მოუხვია. როცა ჩვენც იქ მივირბინეთ, აღარავინ იყო. მხოლოდ ცარიელი ქუჩა, ფარნები და გუბეებში არეკლილი შუქი.",
           lines: [
-            { who: "chloe", mood: "angry", fr: "Non, non, non ! Disparue !" },
-            { who: "pauline", mood: "doubted", fr: "Elle savait qu'on la suivait. Elle a joué avec nous." },
+            { who: "chloe", mood: "angry", fr: "Non, non, non ! Disparu !" },
+            { who: "pauline", mood: "doubted", fr: "Il savait qu'on le suivait. Il a joué avec nous." },
             { who: "chloe", mood: "crying", fr: "On ne sait toujours rien. Rien du tout." }
           ],
           next: "გაგრძელება" },
 
-        { id: "d4_retour", place: "escalier", time: "nuit", mood: "mystery", image: "img/mavie/nuit-porte.jpg", music: "mystere", requires: "suivi_ombre",
-          narration: "უკან ჩუმად დავბრუნდით. ქლოემ ტელეფონს დახედა — თომასგან ერთი მესიჯი: « Laissez tomber. Demain matin, huit heures, au café. Toutes les deux. Et ne dites rien à personne. » სადარბაზოში, საფოსტო ყუთებთან გავჩერდით. კატრინის ყუთიდან თეთრი კონვერტის კიდე მოჩანდა.",
+        { id: "d4_retour", place: "escalier", time: "nuit", mood: "mystery", image: "img/mavie/hall-nuit.jpg", music: "mystere", requires: "suivi_ombre", major: true,
+          narration: "უკან, ჩვენს სახლში ჩუმად დავბრუნდით. სადარბაზოში, საფოსტო ყუთებთან, ორივე გავშეშდით: კატრინის ყუთიდან თეთრი კონვერტის კიდე მოჩანდა. ის, რომელიც ცოტა ხნის წინ ჩააგდო.",
           lines: [
-            { who: "chloe", mood: "doubted", fr: "On n'y touche pas. Ce n'est pas à nous." },
-            { who: "pauline", mood: "doubted", fr: "Je sais… Mais demain, Catherine va la lire. Et elle va encore croire que c'est Henri." },
-            { who: "chloe", mood: "normal", fr: "Demain, huit heures, chez Thomas. Et après… on trouvera qui se cache derrière ce “H.”. Promis." }
+            { who: "chloe", mood: "doubted", fr: "C'est sa lettre… Regarde, l'enveloppe n'est même pas collée." },
+            { who: "pauline", mood: "doubted", fr: "On la lit ? Ou on la laisse à Catherine ?" },
+            { who: "chloe", mood: "doubted", fr: "Si on la lit, on saura peut-être ce qu'il veut. Mais ce n'est pas à nous…" }
           ],
-          think: ["Ce soir, je ne vais pas dormir.", "Quelque part dans cette rue, quelqu'un sait maintenant qu'on le cherche."] },
+          choices: [
+            { fr: "On la prend et on la lit", action: true, icon: "fa-envelope-open-text", img: "img/mavie/hall-nuit.jpg", flag: "lettre_lue", consequence: true,
+              replies: [{ who: "chloe", mood: "doubted", fr: "Vite, avant que quelqu'un descende. Lis à voix basse." }] },
+            { fr: "On la laisse pour Catherine", action: true, icon: "fa-hand", img: "img/mavie/catherine-porte.jpg", face: "catherine", flag: "lettre_laissee", consequence: true,
+              replies: [{ who: "chloe", mood: "normal", fr: "Tu as raison. C'est sa lettre. Pas la nôtre." }] }
+          ] },
+
+        { id: "d4_lettre_lue", place: "escalier", time: "nuit", mood: "mystery", image: "img/mavie/hall-nuit.jpg", music: "horreur", requires: "lettre_lue",
+          narration: "კონვერტი ფრთხილად ამოვიღე. შიგნით ერთი ფურცელი იდო, ლამაზი, დახრილი ხელით ნაწერი. ჩურჩულით წავიკითხე:",
+          lines: [
+            { who: "pauline", mood: "doubted", fr: "“Ma belle, comme tu me manques. Si seulement je pouvais venir te serrer encore dans mes bras. Mais ne t'inquiète pas, ce moment viendra bientôt… — H.”" },
+            { who: "chloe", mood: "angry", fr: "“Ce moment viendra bientôt”… C'est une promesse ou une menace ?" },
+            { who: "pauline", mood: "doubted", fr: "{lettres_henri:C'est la même écriture que sur la lettre de Catherine… exactement la même.|On dirait vraiment une lettre d'amour… d'un mari à sa femme.}" },
+            { who: "chloe", mood: "doubted", fr: "Remets-la dans la boîte. Comme si on n'avait rien vu." }
+          ],
+          think: "Il veut venir la voir… Mais qui est-il ?",
+          next: "გაგრძელება" },
+        { id: "d4_lettre_laissee", place: "escalier", time: "nuit", mood: "mystery", image: "img/mavie/hall-nuit.jpg", requires: "lettre_laissee",
+          narration: "კონვერტი ყუთში ბოლომდე ჩავუშვი, რომ აღარ გამოჩენილიყო. ხვალ დილით კატრინი მას იპოვის… და ისევ ეგონება, რომ ანრიმ მისწერა.",
+          lines: [
+            { who: "pauline", mood: "doubted", fr: "Demain matin, elle va la lire… et elle va encore croire que c'est Henri." },
+            { who: "chloe", mood: "normal", fr: "Peut-être. Mais on va trouver qui se cache derrière ce “H.”. Promis." }
+          ],
+          think: "J'ai fait le bon choix… je crois.",
+          next: "გაგრძელება" },
+
+        { id: "d4_on_arrive", place: "escalier", time: "nuit", mood: "tense", image: "img/mavie/hall-nuit.jpg", music: "mystere", requires: "suivi_ombre",
+          narration: "ამ დროს ქლოეს ტელეფონი ისევ აზუზუნდა. ისევ თომა იყო.",
+          lines: [
+            { who: "thomas", mood: "doubted", fr: "“Vous venez ?”" },
+            { who: "chloe", mood: "normal", fr: "“Oui, on arrive !”" },
+            { who: "chloe", mood: "doubted", fr: "Allez, viens. Il nous attend depuis une heure… et Thomas ne s'inquiète jamais pour rien." }
+          ],
+          think: ["On n'a rien trouvé… et il nous a vues.", "Qu'est-ce que Thomas veut nous dire de si urgent ?"] },
 
         // ----- path 2: they go to Thomas… and he has something for Pauline -----
         { id: "d4_thomas", place: "cafe", time: "nuit", mood: "tense", image: "img/mavie/cafe-nuit.jpg", requires: "chez_thomas",
@@ -937,10 +970,10 @@ window.MAVIE_STORY = (function () {
           lines: [
             { who: "thomas", mood: "doubted", fr: "Ah, enfin ! Fermez la porte derrière vous." },
             { who: "chloe", mood: "doubted", fr: "Thomas, tu nous fais peur. Qu'est-ce qui se passe ?" },
-            { who: "thomas", mood: "doubted", fr: "Cet après-midi, quelqu'un est venu ici. Tout en noir, une capuche… Je n'ai même pas vu son visage. Homme ou femme, je ne sais pas. Rien commandé." },
-            { who: "thomas", mood: "normal", fr: "Cette personne m'a posé des questions sur toi, Pauline. Ton nom. Ton étage. Depuis quand tu habites ici." },
+            { who: "thomas", mood: "doubted", fr: "Cet après-midi, un type est venu ici. Tout en noir, une capuche… Je n'ai même pas vu son visage. Il n'a rien commandé." },
+            { who: "thomas", mood: "normal", fr: "Il m'a posé des questions sur toi, Pauline. Ton nom. Ton étage. Depuis quand tu habites ici." },
             { who: "pauline", mood: "doubted", fr: "Sur moi ?! Et tu as répondu quoi ?" },
-            { who: "thomas", mood: "angry", fr: "Rien ! J'ai dit que je ne connaissais pas de Pauline. Mais avant de partir… elle a laissé ça sur le comptoir." }
+            { who: "thomas", mood: "angry", fr: "Rien ! J'ai dit que je ne connaissais pas de Pauline. Mais avant de partir… il a laissé ça sur le comptoir." }
           ],
           next: "გაგრძელება" },
 
@@ -949,7 +982,7 @@ window.MAVIE_STORY = (function () {
           lines: [
             { who: "chloe", mood: "doubted", fr: "“H.”… Comme sur les lettres de Catherine." },
             { who: "pauline", mood: "doubted", fr: "Pour moi… Mais pourquoi moi ?" },
-            { who: "chloe", mood: "doubted", fr: "Et ce soir, sur le toit, on a vu quelqu'un en noir devant notre porte. Thomas… c'était la même personne." },
+            { who: "chloe", mood: "doubted", fr: "Et ce soir, sur le toit, on a vu quelqu'un en noir devant notre porte. Thomas… c'était le même type." },
             { who: "thomas", mood: "normal", fr: "Je ne l'ai pas ouverte. C'est à toi de décider, Pauline." }
           ],
           think: "Mes mains tremblent…",
@@ -978,12 +1011,15 @@ window.MAVIE_STORY = (function () {
         p.push(`Le soir, elle m'a montré **son endroit secret** : **le toit de notre immeuble**, avec des petites lumières et la tour Eiffel au loin. ` +
             (flags.whisky_oui ? `On a bu **une gorgée du whisky de son grand-père**. Ça brûlait !` : `Elle m'a proposé du whisky, mais j'ai préféré **le thé de son thermos**.`));
         p.push(`Elle m'a raconté pourquoi elle écrit des chansons : enfant, **Thomas** l'emmenait sur ce toit et lui disait de **chanter plus fort que les disputes** de leurs parents.`);
-        p.push(`Puis Thomas a écrit : **« Venez tout de suite. »** Et au même moment, en bas, **quelqu'un tout en noir** a mis une enveloppe dans la boîte aux lettres… Chloé pense que c'est **cette personne qui écrit les lettres « H. »** de Catherine.`);
+        p.push(`Puis Thomas a écrit : **« Venez tout de suite. C'est urgent. »** Et au même moment, en bas, **quelqu'un tout en noir** a mis une enveloppe dans la boîte aux lettres… Chloé pense que c'est **ce type qui écrit les lettres « H. »** de Catherine.`);
         if (flags.suivi_ombre) {
-            p.push(`**On l'a suivie.** Mais elle nous a vues… et elle a **disparu** au coin de la rue. On ne sait toujours rien.`);
-            p.push(`Demain, **huit heures**, Thomas nous attend au café. **Je ne vais pas dormir.**`);
+            p.push(`**On l'a suivi.** Mais il nous a vues… et il a **disparu** au coin de la rue.`);
+            p.push(flags.lettre_lue
+                ? `En rentrant, on a vu **sa lettre** dans la boîte de Catherine. L'enveloppe n'était pas collée… **On l'a lue** : « Ma belle, comme tu me manques. Si seulement je pouvais venir te serrer encore dans mes bras. Mais ne t'inquiète pas, ce moment viendra bientôt… — H. » **Une promesse ou une menace ?**`
+                : `En rentrant, on a vu **sa lettre** dans la boîte de Catherine. **On ne l'a pas lue** : elle est pour Catherine, pas pour nous.`);
+            p.push(`Thomas a encore écrit : « Vous venez ? » Chloé a répondu : **« Oui, on arrive ! »**`);
         } else {
-            p.push(`On est allées voir **Thomas**. Cette personne en noir est venue au café, elle a posé **des questions sur moi**… et elle a laissé **une enveloppe pour moi**, signée **« H. »**.`);
+            p.push(`On est allées voir **Thomas**. Ce type en noir est venu au café, il a posé **des questions sur moi**… et il a laissé **une enveloppe pour moi**, signée **« H. »**.`);
             p.push(flags.lettre_ouverte
                 ? `Je l'ai ouverte : **« Ne dites rien à Catherine. Pas encore. Je vous expliquerai. »** Expliquer quoi ?`
                 : `Je ne l'ai pas encore ouverte. Elle est dans mon tiroir… **Demain**, avec Chloé et Thomas.`);

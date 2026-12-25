@@ -6,7 +6,7 @@
         }
 
         :root {
-            --primary: #0055a5;
+            --primary: rgb(var(--brand-rgb, 0, 85, 165));
             --secondary: #ef4135;
             --bg-main: #f8fafc;
             --bg-card: #ffffff;
@@ -171,7 +171,7 @@
             outline: none;
             border-color: var(--primary);
             background-color: #fff;
-            box-shadow: 0 0 0 4px rgba(0, 85, 165, 0.1);
+            box-shadow: 0 0 0 4px rgba(var(--brand-rgb, 0, 85, 165), 0.1);
         }
 
         .auth-btn {
@@ -280,7 +280,7 @@
             transform: translateX(-50%);
             width: 80px;
             height: 6px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            background: linear-gradient(90deg, #0055a5, var(--secondary));
             border-radius: 10px;
             margin-bottom: 1rem;
         }
@@ -601,8 +601,8 @@
 
         .tag-ecrit {
             display: inline-block;
-            background-color: #eff6ff;
-            color: #1e40af;
+            background-color: rgb(var(--brand-lighter-rgb, 239, 246, 255));
+            color: rgb(var(--brand-bright-rgb, 30, 64, 175));
             font-size: 8pt;
             font-weight: 600;
             padding: 3px 8px;
@@ -634,7 +634,7 @@
         }
 
         tbody tr:nth-child(even) {
-            background-color: #fafcff;
+            background-color: rgb(var(--brand-lighter-rgb, 250, 252, 255));
         }
 
         tbody tr:nth-child(even) .focus-column {
@@ -700,7 +700,7 @@
         .nav-links a .header-student-score {
     display: none;
     margin-left: 0.5rem;
-    background: #eff6ff;
+    background: rgb(var(--brand-lighter-rgb, 239, 246, 255));
     color: var(--primary);
     padding: 0.1rem 0.6rem;
     border-radius: 100px;
@@ -731,7 +731,7 @@
             grid-template-columns: minmax(0, 1fr) auto;
             align-items: center;
             gap: 2rem;
-            background: #082c55;
+            background: rgb(var(--brand-deep-rgb, 8, 44, 85));
             color: #ffffff;
             border-radius: 22px;
             padding: 2rem 2rem 2rem 2.75rem;
@@ -744,7 +744,7 @@
             position: absolute;
             left: 0; top: 0; bottom: 0;
             width: 10px;
-            background: linear-gradient(180deg, var(--primary) 0 33.33%, #ffffff 33.33% 66.66%, var(--secondary) 66.66% 100%);
+            background: linear-gradient(180deg, #0055a5 0 33.33%, #ffffff 33.33% 66.66%, var(--secondary) 66.66% 100%);
         }
 
         /* Large soft circle in the background, for depth */
@@ -754,7 +754,7 @@
             right: -120px; top: -160px;
             width: 420px; height: 420px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 85, 165, 0.55) 0%, rgba(0, 85, 165, 0) 70%);
+            background: radial-gradient(circle, rgba(var(--brand-rgb, 0, 85, 165), 0.55) 0%, rgba(var(--brand-rgb, 0, 85, 165), 0) 70%);
             pointer-events: none;
         }
 
@@ -937,8 +937,8 @@
 
         .grid .card {
             --accent: var(--primary);
-            --accent-dark: #003f7d;
-            --accent-soft: #eaf2fb;
+            --accent-dark: rgb(var(--brand-dark-rgb, 0, 63, 125));
+            --accent-soft: rgb(var(--brand-light-rgb, 234, 242, 251));
             padding: 1.25rem 1.25rem 1.5rem 1.25rem;
             border-radius: 18px;
             border: 1px solid var(--border-color);
@@ -956,7 +956,7 @@
         .grid .card:hover {
             transform: translateY(-3px);
             border-color: var(--accent);
-            box-shadow: 0 18px 36px -22px rgba(8, 44, 85, 0.45);
+            box-shadow: 0 18px 36px -22px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.45);
         }
 
         .level-mark {
@@ -1004,7 +1004,7 @@
         .grid .card.my-course {
             order: -1;
             border: 2px solid var(--accent);
-            box-shadow: 0 18px 36px -24px rgba(8, 44, 85, 0.5);
+            box-shadow: 0 18px 36px -24px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.5);
         }
 
         .grid .card.my-course .level-mark { background: var(--accent); color: #ffffff; }

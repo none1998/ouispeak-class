@@ -16,6 +16,8 @@
         // a student who is already logged in sees the page straight away (no white flash while we check)
         try { if (Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) document.documentElement.classList.add("has-session"); } catch (e) {}
     </script>
+    <!-- course colours (A1 orange, A2 green, ...) -->
+    <script src="js/course-theme.js"></script>
 </head>
 <body>
 

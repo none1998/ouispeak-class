@@ -6,7 +6,7 @@
         }
 
         :root {
-            --primary: #0055a5;
+            --primary: rgb(var(--brand-rgb, 0, 85, 165));
             --secondary: #ef4135;
             --bg-main: #f8fafc;
             --bg-card: #ffffff;
@@ -20,8 +20,8 @@
             --shadow-md: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
             --shadow-lg: 0 20px 40px -15px rgba(0, 0, 0, 0.15);
             --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            --course-gradient: linear-gradient(135deg, #0055a5 0%, #0077e6 100%);
-            --course-color: #0055a5;
+            --course-gradient: linear-gradient(135deg, rgb(var(--brand-rgb, 0, 85, 165)) 0%, rgb(var(--brand-bright-rgb, 0, 119, 230)) 100%);
+            --course-color: rgb(var(--brand-rgb, 0, 85, 165));
         }
 
         body {
@@ -172,7 +172,7 @@
             outline: none;
             border-color: var(--primary);
             background-color: #fff;
-            box-shadow: 0 0 0 4px rgba(0, 85, 165, 0.1);
+            box-shadow: 0 0 0 4px rgba(var(--brand-rgb, 0, 85, 165), 0.1);
         }
 
         .auth-btn {
@@ -238,7 +238,7 @@
             transform: translateX(-50%);
             width: 80px;
             height: 6px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            background: linear-gradient(90deg, #0055a5, var(--secondary));
             border-radius: 10px;
             margin-bottom: 1rem;
         }
@@ -277,7 +277,7 @@
 
         .subject-select:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(0, 85, 165, 0.1);
+            box-shadow: 0 0 0 4px rgba(var(--brand-rgb, 0, 85, 165), 0.1);
         }
 
         .exercise-window {
@@ -327,7 +327,7 @@
         }
 
         .sidebar-item.active {
-            background: #e6f0fa;
+            background: rgb(var(--brand-light-rgb, 230, 240, 250));
             color: var(--course-color, var(--primary));
             font-weight: 600;
         }
@@ -354,7 +354,7 @@
             position: relative;
             /* Multi-layered shadow for clean, strong visibility */
             box-shadow: 
-                0 15px 35px -5px rgba(0, 85, 165, 0.12), 
+                0 15px 35px -5px rgba(var(--brand-rgb, 0, 85, 165), 0.12), 
                 0 5px 15px rgba(0, 0, 0, 0.06), 
                 inset 0 1px 1px rgba(255, 255, 255, 1);
             border: 1px solid transparent;
@@ -366,7 +366,7 @@
             content: '';
             position: absolute;
             top: -1px; bottom: -1px; left: -1px; right: -1px;
-            background: linear-gradient(135deg, var(--primary) 0%, #00d2ff 50%, var(--secondary) 100%);
+            background: linear-gradient(135deg, #0055a5 0%, #00d2ff 50%, var(--secondary) 100%);
             z-index: -1;
             border-radius: 20px;
             opacity: 0.85;
@@ -428,7 +428,7 @@
 
         .premium-flip-card:hover .premium-card-front {
             transform: translateY(-8px);
-            box-shadow: 0 25px 50px rgba(0, 85, 165, 0.15);
+            box-shadow: 0 25px 50px rgba(var(--brand-rgb, 0, 85, 165), 0.15);
             border-color: var(--course-color, var(--primary));
         }
 
@@ -444,21 +444,21 @@
             font-size: 0.75rem;
             color: #ffffff;
             font-weight: 700;
-            background: var(--course-gradient, linear-gradient(90deg, var(--primary), #0077e6));
+            background: var(--course-gradient, linear-gradient(90deg, var(--primary), rgb(var(--brand-bright-rgb, 0, 119, 230))));
             padding: 0.45rem 1rem;
             border-radius: 30px;
             text-transform: uppercase;
             letter-spacing: 0.08em;
-            box-shadow: 0 4px 15px rgba(0, 85, 165, 0.3);
+            box-shadow: 0 4px 15px rgba(var(--brand-rgb, 0, 85, 165), 0.3);
         }
 
         /* Back Side: Balanced Vibrant Premium Light Blue Gradient */
         .premium-card-back {
-            background: var(--course-gradient, linear-gradient(135deg, #0055a5 0%, #0077e6 100%));
+            background: var(--course-gradient, linear-gradient(135deg, rgb(var(--brand-rgb, 0, 85, 165)) 0%, rgb(var(--brand-bright-rgb, 0, 119, 230)) 100%));
             color: #ffffff;
             transform: rotateY(180deg);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 15px 35px rgba(0, 85, 165, 0.25);
+            box-shadow: 0 15px 35px rgba(var(--brand-rgb, 0, 85, 165), 0.25);
         }
 
         .premium-card-back .georgian-text-display {
@@ -523,7 +523,7 @@
 
         .compact-flip-card:hover .compact-card-front {
             transform: translateY(-5px);
-            box-shadow: 0 12px 24px rgba(0, 85, 165, 0.12);
+            box-shadow: 0 12px 24px rgba(var(--brand-rgb, 0, 85, 165), 0.12);
             border-color: var(--course-color, var(--primary));
         }
 
@@ -537,11 +537,11 @@
 
         /* Back Side: Balanced Vibrant Premium Blue Gradient */
         .compact-card-back {
-            background: var(--course-gradient, linear-gradient(135deg, #0055a5 0%, #0077e6 100%));
+            background: var(--course-gradient, linear-gradient(135deg, rgb(var(--brand-rgb, 0, 85, 165)) 0%, rgb(var(--brand-bright-rgb, 0, 119, 230)) 100%));
             color: #ffffff;
             transform: rotateY(180deg);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 20px rgba(0, 85, 165, 0.2);
+            box-shadow: 0 8px 20px rgba(var(--brand-rgb, 0, 85, 165), 0.2);
         }
 
         .compact-card-back .georgian-word-display {
@@ -560,7 +560,7 @@
         }
 
         .download-vocab-btn {
-            background: var(--course-gradient, linear-gradient(135deg, var(--primary) 0%, #0077e6 100%));
+            background: var(--course-gradient, linear-gradient(135deg, var(--primary) 0%, rgb(var(--brand-bright-rgb, 0, 119, 230)) 100%));
             color: white;
             border: none;
             padding: 0.9rem 2.5rem;
@@ -568,7 +568,7 @@
             font-weight: 700;
             border-radius: 30px;
             cursor: pointer;
-            box-shadow: 0 10px 20px -5px rgba(0, 85, 165, 0.3);
+            box-shadow: 0 10px 20px -5px rgba(var(--brand-rgb, 0, 85, 165), 0.3);
             transition: var(--transition);
             display: flex;
             align-items: center;
@@ -577,7 +577,7 @@
 
         .download-vocab-btn:hover {
             transform: translateY(-3px);
-            box-shadow: 0 15px 25px -5px rgba(0, 85, 165, 0.4);
+            box-shadow: 0 15px 25px -5px rgba(var(--brand-rgb, 0, 85, 165), 0.4);
             opacity: 0.9;
         }
 
@@ -689,7 +689,7 @@
         .nav-links a .header-student-score {
     display: none;
     margin-left: 0.5rem;
-    background: #eff6ff;
+    background: rgb(var(--brand-lighter-rgb, 239, 246, 255));
     color: var(--primary);
     padding: 0.1rem 0.6rem;
     border-radius: 100px;
@@ -720,11 +720,11 @@
             position: absolute;
             left: 0; top: 0; right: 0;
             height: 6px;
-            background: linear-gradient(90deg, var(--primary) 0 33.33%, #ffffff 33.33% 66.66%, var(--secondary) 66.66% 100%);
+            background: linear-gradient(90deg, #0055a5 0 33.33%, #ffffff 33.33% 66.66%, var(--secondary) 66.66% 100%);
         }
 
         .auth-btn { background-color: var(--primary); }
-        .auth-btn:hover { background-color: #003f7d; }
+        .auth-btn:hover { background-color: rgb(var(--brand-dark-rgb, 0, 63, 125)); }
 
         /* ---------- Title banner (centered, like the other pages) ---------- */
         .intro-section {
@@ -736,7 +736,7 @@
             text-align: center;
             position: relative;
             overflow: hidden;
-            background: #082c55;
+            background: rgb(var(--brand-deep-rgb, 8, 44, 85));
             border-radius: 22px;
         }
 
@@ -749,7 +749,7 @@
             transform: none;
             margin: 0;
             border-radius: 0;
-            background: linear-gradient(180deg, var(--primary) 0 33.33%, #ffffff 33.33% 66.66%, var(--secondary) 66.66% 100%);
+            background: linear-gradient(180deg, #0055a5 0 33.33%, #ffffff 33.33% 66.66%, var(--secondary) 66.66% 100%);
         }
 
         .intro-section::after {
@@ -758,7 +758,7 @@
             right: -140px; top: -180px;
             width: 440px; height: 440px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 85, 165, 0.6) 0%, rgba(0, 85, 165, 0) 70%);
+            background: radial-gradient(circle, rgba(var(--brand-rgb, 0, 85, 165), 0.6) 0%, rgba(var(--brand-rgb, 0, 85, 165), 0) 70%);
             pointer-events: none;
         }
 
@@ -806,7 +806,7 @@
             font-size: 1.05rem;
             font-weight: 700;
             color: var(--primary);
-            box-shadow: 0 18px 36px -16px rgba(8, 44, 85, 0.55);
+            box-shadow: 0 18px 36px -16px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.55);
             background-image:
                 url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230055a5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3crect x='3' y='4' width='18' height='18' rx='2'/%3e%3cline x1='16' y1='2' x2='16' y2='6'/%3e%3cline x1='8' y1='2' x2='8' y2='6'/%3e%3cline x1='3' y1='10' x2='21' y2='10'/%3e%3c/svg%3e"),
                 url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230055a5' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
@@ -815,17 +815,17 @@
             background-size: 1.25rem, 1rem;
         }
 
-        .subject-select:hover { border-color: #eaf2fb; }
+        .subject-select:hover { border-color: rgb(var(--brand-light-rgb, 234, 242, 251)); }
 
         .subject-select:focus {
             border-color: var(--primary);
-            box-shadow: 0 18px 36px -16px rgba(8, 44, 85, 0.55), 0 0 0 4px rgba(0, 85, 165, 0.15);
+            box-shadow: 0 18px 36px -16px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.55), 0 0 0 4px rgba(var(--brand-rgb, 0, 85, 165), 0.15);
         }
 
         /* ---------- Vocabulary window ---------- */
         .exercise-window {
             border-radius: 22px;
-            box-shadow: 0 24px 48px -30px rgba(8, 44, 85, 0.45);
+            box-shadow: 0 24px 48px -30px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.45);
         }
 
         /* When no week is chosen yet (sidebar hidden), let the content use the full width */
@@ -835,7 +835,7 @@
 
         /* Sidebar: numbered sections */
         .exercise-sidebar {
-            background: #f4f8fd;
+            background: rgb(var(--brand-lighter-rgb, 244, 248, 253));
             counter-reset: vocabpart;
             padding: 1.5rem 1rem;
             gap: 0.6rem;
@@ -848,7 +848,7 @@
             padding: 0.6rem 0.85rem 0.6rem 0.6rem;
             border-radius: 14px;
             background: #ffffff;
-            border: 1px solid #dde8f4;
+            border: 1px solid rgb(var(--brand-light-rgb, 221, 232, 244));
             color: var(--text-main);
             font-weight: 600;
         }
@@ -861,7 +861,7 @@
             align-items: center;
             justify-content: center;
             border-radius: 10px;
-            background: #eaf2fb;
+            background: rgb(var(--brand-light-rgb, 234, 242, 251));
             color: var(--course-color, var(--primary));
             font-size: 1rem;
             font-weight: 800;
@@ -877,10 +877,10 @@
         }
 
         .sidebar-item.active {
-            background: var(--course-gradient, linear-gradient(135deg, #0055a5 0%, #082c55 100%));
+            background: var(--course-gradient, linear-gradient(135deg, rgb(var(--brand-rgb, 0, 85, 165)) 0%, rgb(var(--brand-deep-rgb, 8, 44, 85)) 100%));
             border-color: transparent;
             color: #ffffff;
-            box-shadow: 0 14px 28px -16px rgba(8, 44, 85, 0.7);
+            box-shadow: 0 14px 28px -16px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.7);
         }
 
         .sidebar-item.active::before {
@@ -892,8 +892,8 @@
 
         /* ---------- Section title ---------- */
         .instruction-box {
-            background: #eaf2fb;
-            color: #082c55;
+            background: rgb(var(--brand-light-rgb, 234, 242, 251));
+            color: rgb(var(--brand-ink-rgb, 8, 44, 85));
             border: none;
             border-left: 5px solid var(--course-color, var(--primary));
             border-radius: 14px;
@@ -916,9 +916,9 @@
         .premium-card-front {
             overflow: hidden;
             background:
-                radial-gradient(circle at 100% 0%, #eaf2fb 0%, rgba(234, 242, 251, 0) 45%),
+                radial-gradient(circle at 100% 0%, rgb(var(--brand-light-rgb, 234, 242, 251)) 0%, rgba(var(--brand-light-rgb, 234, 242, 251), 0) 45%),
                 #ffffff;
-            box-shadow: 0 14px 30px -22px rgba(8, 44, 85, 0.45);
+            box-shadow: 0 14px 30px -22px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.45);
         }
 
         /* Big quotation mark in the corner of each phrase card */
@@ -941,12 +941,12 @@
             position: absolute;
             left: 0; right: 0; bottom: 0;
             height: 5px;
-            background: linear-gradient(90deg, var(--primary) 0 33.33%, #ffffff 33.33% 66.66%, var(--secondary) 66.66% 100%);
+            background: linear-gradient(90deg, #0055a5 0 33.33%, #ffffff 33.33% 66.66%, var(--secondary) 66.66% 100%);
         }
 
         .premium-flip-card:hover .premium-card-front {
             transform: translateY(-5px);
-            box-shadow: 0 22px 40px -22px rgba(8, 44, 85, 0.55);
+            box-shadow: 0 22px 40px -22px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.55);
         }
 
         .premium-card-front .card-hint {
@@ -964,7 +964,7 @@
             margin-right: 0.45rem;
         }
 
-        .premium-card-back { box-shadow: 0 20px 40px -20px rgba(8, 44, 85, 0.6); }
+        .premium-card-back { box-shadow: 0 20px 40px -20px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.6); }
 
         /* ---------- Word flip cards ---------- */
         .words-grid-compact { gap: 1rem; }
@@ -974,7 +974,7 @@
 
         .compact-card-front {
             overflow: hidden;
-            box-shadow: 0 10px 22px -18px rgba(8, 44, 85, 0.45);
+            box-shadow: 0 10px 22px -18px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.45);
         }
 
         /* Coloured strip on the left edge of each word card */
@@ -988,7 +988,7 @@
 
         .compact-flip-card:hover .compact-card-front {
             transform: translateY(-4px);
-            box-shadow: 0 16px 28px -18px rgba(8, 44, 85, 0.55);
+            box-shadow: 0 16px 28px -18px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.55);
         }
 
         /* ---------- Download button ---------- */

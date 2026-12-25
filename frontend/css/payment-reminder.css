@@ -2,20 +2,20 @@
 .pay-reminder {
     max-width: calc(1140px - 3rem); width: calc(100% - 3rem); margin: 1rem auto 0; box-sizing: border-box;
     display: flex; align-items: center; gap: 14px; padding: 0.9rem 1rem 0.9rem 1.1rem; border-radius: 18px;
-    background: #eaf2fb; color: #082c55;
+    background: rgb(var(--brand-light-rgb, 234, 242, 251)); color: rgb(var(--brand-deep-rgb, 8, 44, 85));
     animation: payRemIn 0.45s cubic-bezier(.2, .9, .25, 1.1) both;
 }
 @keyframes payRemIn { from { opacity: 0; transform: translateY(-6px); } }
 .pay-reminder-icon {
     flex: 0 0 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-    background: #ffffff; color: #0055a5; box-shadow: 0 6px 14px -8px rgba(8, 44, 85, 0.45);
+    background: #ffffff; color: rgb(var(--brand-rgb, 0, 85, 165)); box-shadow: 0 6px 14px -8px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.45);
 }
 .pay-reminder-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pay-reminder-text b { font-size: 0.98rem; }
 .pay-reminder-text span { font-size: 0.85rem; color: #475569; }
 .pay-reminder-btn {
     display: inline-flex; align-items: center; gap: 8px; padding: 0.65rem 1.2rem; border-radius: 12px;
-    background: linear-gradient(135deg, #0055a5 0%, #082c55 100%); color: #ffffff; text-decoration: none;
+    background: linear-gradient(135deg, rgb(var(--brand-rgb, 0, 85, 165)) 0%, rgb(var(--brand-deep-rgb, 8, 44, 85)) 100%); color: #ffffff; text-decoration: none;
     font-weight: 700; font-size: 0.9rem; white-space: nowrap; transition: transform 0.25s, filter 0.25s;
 }
 .pay-reminder-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }

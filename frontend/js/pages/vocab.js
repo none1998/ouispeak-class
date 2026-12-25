@@ -6,8 +6,8 @@
 
         const courseColorMap = {
             "A1 - სასაუბრო კურსი": {
-                color: "#0072ce",
-                gradient: "linear-gradient(135deg, #004280 0%, #0072ce 100%)"
+                color: "#ef8500",
+                gradient: "linear-gradient(135deg, #e86f00 0%, #f5a300 100%)"
             },
             "A2 - სასაუბრო კურსი": {
                 color: "#008751",

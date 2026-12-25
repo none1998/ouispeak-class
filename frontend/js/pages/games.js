@@ -8,7 +8,7 @@
 const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const COURSE_THEMES = {
-    "A1 - სასაუბრო კურსი": ["#0072ce", "linear-gradient(135deg, #004280 0%, #0072ce 100%)"],
+    "A1 - სასაუბრო კურსი": ["#ef8500", "linear-gradient(135deg, #e86f00 0%, #f5a300 100%)"],
     "A2 - სასაუბრო კურსი": ["#008751", "linear-gradient(135deg, #004d2e 0%, #008751 100%)"],
     "DELF A2 - კურსი": ["#3b51d8", "linear-gradient(135deg, #1d2570 0%, #3b51d8 100%)"],
     "A2 - DELF კურსი": ["#3b51d8", "linear-gradient(135deg, #1d2570 0%, #3b51d8 100%)"],

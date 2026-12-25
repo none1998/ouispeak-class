@@ -1,7 +1,7 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap');
 
         :root {
-            --primary: rgb(var(--brand-rgb, 0, 85, 165));
+            --primary: #0055a5;
             --secondary: #ef4135;
             --bg-main: #f8fafc;
             --bg-card: #ffffff;
@@ -103,7 +103,7 @@
         .nav-links a .header-student-score {
             display: none;
             margin-left: 0.5rem;
-            background: rgb(var(--brand-lighter-rgb, 239, 246, 255));
+            background: #eff6ff;
             color: var(--primary);
             padding: 0.1rem 0.6rem;
             border-radius: 100px;
@@ -181,7 +181,7 @@
         .intro-section h1 {
             font-size: 3.2rem;
             font-weight: 800;
-            background: linear-gradient(135deg, #0f172a 20%, rgb(var(--brand-dark-rgb, 0, 62, 120)) 60%, rgb(var(--brand-bright-rgb, 43, 55, 169)) 100%);
+            background: linear-gradient(135deg, #0f172a 20%, #003e78 60%, #2b37a9 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 1.2rem;
@@ -210,7 +210,7 @@
             transform: translateX(-50%);
             width: 80px;
             height: 6px;
-            background: linear-gradient(90deg, #0055a5, var(--secondary));
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
             border-radius: 10px;
             margin-bottom: 1rem;
         }
@@ -231,7 +231,7 @@
         }
 
         .dashboard-header {
-            background: linear-gradient(135deg, rgb(var(--brand-deep-rgb, 13, 26, 51)) 0%, rgb(var(--brand-deep-rgb, 21, 45, 84)) 50%, rgb(var(--brand-rgb, 30, 63, 115)) 100%);
+            background: linear-gradient(135deg, #0d1a33 0%, #152d54 50%, #1e3f73 100%);
             position: relative;
             color: white;
             padding: 3rem;
@@ -248,7 +248,7 @@
             position: absolute;
             top: -50%; right: -20%;
             width: 300px; height: 300px;
-            background: radial-gradient(circle, rgba(var(--brand-rgb, 0, 85, 165),0.15) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(0,85,165,0.15) 0%, transparent 70%);
             pointer-events: none;
         }
 
@@ -446,7 +446,7 @@
         .nav-links a .header-student-score {
     display: none;
     margin-left: 0.5rem;
-    background: rgb(var(--brand-lighter-rgb, 239, 246, 255));
+    background: #eff6ff;
     color: var(--primary);
     padding: 0.1rem 0.6rem;
     border-radius: 100px;
@@ -477,7 +477,7 @@
             grid-template-columns: minmax(0, 1fr) auto;
             align-items: center;
             gap: 2rem;
-            background: rgb(var(--brand-deep-rgb, 8, 44, 85));
+            background: #082c55;
             color: #ffffff;
             border-radius: 22px;
             padding: 2rem 2rem 2rem 2.75rem;
@@ -490,7 +490,7 @@
             position: absolute;
             left: 0; top: 0; bottom: 0;
             width: 10px;
-            background: linear-gradient(180deg, #0055a5 0 33.33%, #ffffff 33.33% 66.66%, var(--secondary) 66.66% 100%);
+            background: linear-gradient(180deg, var(--primary) 0 33.33%, #ffffff 33.33% 66.66%, var(--secondary) 66.66% 100%);
         }
 
         /* Large soft circle in the background, for depth */
@@ -500,7 +500,7 @@
             right: -120px; top: -160px;
             width: 420px; height: 420px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(var(--brand-rgb, 0, 85, 165), 0.55) 0%, rgba(var(--brand-rgb, 0, 85, 165), 0) 70%);
+            background: radial-gradient(circle, rgba(0, 85, 165, 0.55) 0%, rgba(0, 85, 165, 0) 70%);
             pointer-events: none;
         }
 
@@ -685,7 +685,7 @@
         main .scores-grid .score-card:hover {
             transform: translateY(-3px);
             border-color: var(--primary);
-            box-shadow: 0 18px 36px -22px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.45);
+            box-shadow: 0 18px 36px -22px rgba(8, 44, 85, 0.45);
         }
 
         .score-strip {
@@ -693,7 +693,7 @@
             align-items: flex-start;
             justify-content: space-between;
             gap: 0.5rem;
-            background: rgb(var(--brand-light-rgb, 234, 242, 251));
+            background: #eaf2fb;
             border-radius: 12px;
             padding: 1rem 1.1rem;
             margin-bottom: 1rem;

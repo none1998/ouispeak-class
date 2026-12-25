@@ -4,7 +4,7 @@ body.vs-lock { overflow: hidden; }
 /* small hint on the Georgian side of each word card */
 .compact-card-back { flex-direction: column; gap: 4px; }
 .vs-card-hint {
-    font: inherit; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.01em; color: var(--course-color, rgb(var(--brand-rgb, 0, 85, 165)));
+    font: inherit; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.01em; color: var(--course-color, #0055a5);
     display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; border: none; cursor: pointer;
     background: #ffffff; box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.35); transition: transform 0.15s, box-shadow 0.15s;
 }
@@ -22,14 +22,14 @@ body.vs-lock { overflow: hidden; }
 
 /* white card like the big flashcards of the page: no border, soft light-blue glow in the corner */
 .vs-card {
-    --vs-c: var(--course-color, rgb(var(--brand-rgb, 0, 85, 165)));
+    --vs-c: var(--course-color, #0055a5);
     position: relative; width: min(660px, 100%); max-height: calc(100dvh - 40px);
     display: flex; flex-direction: column; overflow: hidden;
     border: none; border-radius: 24px;
     background:
-        radial-gradient(circle at 100% 0%, rgb(var(--brand-light-rgb, 234, 242, 251)) 0%, rgba(var(--brand-light-rgb, 234, 242, 251), 0) 45%),
+        radial-gradient(circle at 100% 0%, #eaf2fb 0%, rgba(234, 242, 251, 0) 45%),
         #ffffff;
-    box-shadow: 0 30px 70px -30px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.6);
+    box-shadow: 0 30px 70px -30px rgba(8, 44, 85, 0.6);
     transform-origin: center; backface-visibility: hidden;
     font-family: 'Inter', 'Noto Sans Georgian', 'Segoe UI', Tahoma, sans-serif; color: #0f172a;
 }
@@ -37,12 +37,12 @@ body.vs-lock { overflow: hidden; }
 .vs-head { position: relative; padding: 30px 76px 8px 32px; }
 .vs-label {
     display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 10px;
-    font-size: 0.8rem; font-weight: 700; color: var(--vs-c); background: rgb(var(--brand-light-rgb, 234, 242, 251));
+    font-size: 0.8rem; font-weight: 700; color: var(--vs-c); background: #eaf2fb;
 }
 .vs-label i { font-size: 0.72rem; }
 .vs-word {
     margin-top: 14px; font-size: clamp(2rem, 5.5vw, 2.8rem); font-weight: 800; line-height: 1.1;
-    letter-spacing: -0.02em; color: rgb(var(--brand-deep-rgb, 8, 44, 85)); word-break: break-word;
+    letter-spacing: -0.02em; color: #082c55; word-break: break-word;
     animation: vsWordIn 0.55s 0.25s cubic-bezier(.2, .9, .25, 1.15) both;
 }
 @keyframes vsWordIn { from { opacity: 0; transform: translateY(10px); } }
@@ -59,16 +59,16 @@ body.vs-lock { overflow: hidden; }
 /* soft light-blue rows, no borders (same blue as the page's instruction box) */
 .vs-list li {
     display: flex; align-items: center; gap: 14px; padding: 13px 18px 13px 13px; border-radius: 16px;
-    background: rgb(var(--brand-lighter-rgb, 241, 246, 252));
+    background: #f1f6fc;
     transition: background 0.25s, transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     animation: vsLineIn 0.5s calc(0.08s * var(--i) + 0.2s) cubic-bezier(.2, .9, .25, 1) both;
 }
-.vs-list li:hover { background: rgb(var(--brand-light-rgb, 230, 240, 250)); transform: translateX(4px); }
+.vs-list li:hover { background: #e6f0fa; transform: translateX(4px); }
 @keyframes vsLineIn { from { opacity: 0; transform: translateY(14px); } }
 .vs-num {
     flex: 0 0 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
     font-size: 0.85rem; font-weight: 800; color: var(--vs-c); background: #ffffff;
-    box-shadow: 0 6px 14px -8px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.45);
+    box-shadow: 0 6px 14px -8px rgba(8, 44, 85, 0.45);
 }
 .vs-text { font-size: 1.06rem; line-height: 1.55; color: #0f172a; }
 .vs-text strong { font-weight: 800; color: var(--vs-c); }
@@ -82,7 +82,7 @@ body.vs-lock { overflow: hidden; }
 @keyframes vsDot { 0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
 .vs-skel {
     height: 54px; width: var(--w); border-radius: 16px; margin-bottom: 10px;
-    background: linear-gradient(90deg, rgb(var(--brand-lighter-rgb, 241, 246, 252)) 0%, rgb(var(--brand-light-rgb, 226, 236, 248)) 50%, rgb(var(--brand-lighter-rgb, 241, 246, 252)) 100%) 0 0 / 200% 100%;
+    background: linear-gradient(90deg, #f1f6fc 0%, #e2ecf8 50%, #f1f6fc 100%) 0 0 / 200% 100%;
     animation: vsShine 1.3s infinite linear;
 }
 @keyframes vsShine { to { background-position: -200% 0; } }
@@ -97,8 +97,8 @@ body.vs-lock { overflow: hidden; }
 .vs-more, .vs-retry {
     display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer;
     padding: 0.75rem 1.6rem; border-radius: 12px; font: inherit; font-size: 0.92rem; font-weight: 700; color: #ffffff;
-    background: var(--course-gradient, linear-gradient(135deg, rgb(var(--brand-rgb, 0, 85, 165)) 0%, rgb(var(--brand-bright-rgb, 0, 119, 230)) 100%));
-    box-shadow: 0 10px 20px -12px rgba(var(--brand-deep-rgb, 8, 44, 85), 0.6);
+    background: var(--course-gradient, linear-gradient(135deg, #0055a5 0%, #0077e6 100%));
+    box-shadow: 0 10px 20px -12px rgba(8, 44, 85, 0.6);
     transition: transform 0.25s, filter 0.25s;
 }
 .vs-more:hover, .vs-retry:hover { transform: translateY(-2px); filter: brightness(1.1); }
